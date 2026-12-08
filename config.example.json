@@ -1,0 +1,11 @@
+{
+  "clientId": "PASTE_YOUR_OAUTH2_CLIENT_ID_HERE",
+  "clientSecret": "",
+  "port": 3000,
+  "maxPagesPerSync": 1,
+  "autoSyncMinutes": 60,
+  "retentionDays": 7,
+  "newsMinutes": 15,
+  "mongoUrl": "mongodb://127.0.0.1:27017",
+  "mongoDatabase": "x_tweets"
+}

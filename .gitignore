@@ -1,0 +1,9 @@
+node_modules/
+
+# Sign-in tokens and logs
+data/
+
+# Your own settings, including the X client secret
+config.json
+.env*
+.claude/settings.local.json

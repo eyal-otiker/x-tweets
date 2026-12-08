@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My X Feed</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f7f9; --card: #fff; --text: #0f1419; --muted: #536471; --line: #e6e9ec;
+    --accent: #1d9bf0; --accent-ink: #fff; --chip: #eef3f7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0b0d10; --card: #15181c; --text: #e7e9ea; --muted: #8b98a5; --line: #2a2f35; --chip: #1e2329; }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .bar { max-width: 1100px; margin: 0 auto; padding: 12px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  h1 { font-size: 18px; margin: 0; }
+  nav { margin-right: auto; }
+  nav { display: flex; gap: 4px; background: var(--chip); padding: 4px; border-radius: 999px; }
+  nav a { color: var(--muted); text-decoration: none; padding: 5px 16px; border-radius: 999px; font-weight: 600; }
+  nav a[aria-current] { background: var(--card); color: var(--text); }
+  nav .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #e5484d; margin-right: 6px; }
+  .badge.fresh { background: var(--accent); color: var(--accent-ink); }
+  .intro { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+  .me { color: var(--muted); font-size: 13px; }
+  button, .btn { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--text); padding: 7px 14px; border-radius: 999px; cursor: pointer; text-decoration: none; }
+  .primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  button:disabled { opacity: .6; cursor: progress; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: 300px 1fr; gap: 20px; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } aside { position: static !important; max-height: none !important; } }
+  aside { position: sticky; top: 72px; align-self: start; display: flex; flex-direction: column; gap: 14px; }
+  aside { max-height: calc(100vh - 88px); overflow: auto; scrollbar-width: thin; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .panel summary { cursor: pointer; font-weight: 600; }
+  .pair { display: grid; grid-template-columns: 2fr 3fr; gap: 8px; }
+  .pair select { padding: 8px 4px; font-size: 14px; }
+  .add { display: flex; gap: 6px; margin-top: 10px; }
+  input[type=search], input[type=text], select { width: 100%; font: inherit; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+  label.row { display: flex; gap: 8px; align-items: center; margin: 6px 0; cursor: pointer; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat b { display: block; font-size: 20px; }
+  .stat span { color: var(--muted); font-size: 12px; }
+  .authors { max-height: 420px; overflow: auto; display: flex; flex-direction: column; gap: 2px; margin-top: 8px; scrollbar-width: thin; }
+  .authors h3 { font-size: 12px; color: var(--muted); margin: 10px 0 2px; font-weight: 600; }
+  .source { display: flex; align-items: center; border-radius: 8px; }
+  .source:hover { background: var(--chip); }
+  .source.on { background: var(--chip); box-shadow: inset 3px 0 var(--accent); }
+  .source.off { opacity: .5; }
+  .source button { border: 0; background: none; border-radius: 8px; padding: 5px 6px; }
+  .author-btn { display: flex; align-items: center; gap: 8px; text-align: left; flex: 1; min-width: 0; }
+  .author-btn img { width: 22px; height: 22px; border-radius: 50%; }
+  .author-btn .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .author-btn .n { margin-left: auto; color: var(--muted); font-size: 12px; }
+  .star { color: var(--muted); } .star[aria-pressed=true] { color: #e0a100; }
+  .hide { color: var(--muted); font-size: 12px; }
+  .field { display: block; margin-top: 14px; min-width: 0; }
+  .field > span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 13px; padding: 4px 10px; background: var(--chip); border-color: transparent; }
+  .chip[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
+  .chip small { opacity: .7; margin-left: 4px; }
+  .mine { display: inline-flex; } .mine .chip:first-child { border-radius: 999px 0 0 999px; padding-right: 6px; } .mine .chip:last-child { border-radius: 0 999px 999px 0; padding-left: 6px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+  .tag { font-size: 12px; padding: 2px 10px; border-color: var(--line); background: none; color: var(--accent); }
+  .tag:hover { background: var(--chip); }
+  .tag[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .active { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .active:empty { display: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .feed { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .tweet { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: grid; grid-template-columns: 44px 1fr; gap: 12px; }
+  .tweet > img.av { width: 44px; height: 44px; border-radius: 50%; }
+  .ph { display: inline-grid; place-items: center; flex: none; border-radius: 50%; background: var(--chip); color: var(--muted); font-weight: 700; }
+  .tweet > .ph { width: 44px; height: 44px; }
+  .author-btn .ph { width: 22px; height: 22px; font-size: 11px; }
+  .rt a { color: var(--accent); }
+  .head { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+  .head .name { font-weight: 700; }
+  .head .handle, .head time, .rt { color: var(--muted); font-size: 13px; }
+  .badge { font-size: 11px; background: var(--chip); color: var(--muted); padding: 1px 7px; border-radius: 999px; }
+  .rt { margin-bottom: 4px; }
+  .text { white-space: pre-wrap; word-wrap: break-word; margin: 4px 0 8px; }
+  .text a { color: var(--accent); text-decoration: none; }
+  .media { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: 8px; }
+  .media img { width: 100%; max-height: 360px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
+  .quote { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 14px; }
+  .metrics { display: flex; gap: 18px; color: var(--muted); font-size: 13px; }
+  .metrics a { margin-left: auto; color: var(--muted); }
+  .empty { text-align: center; color: var(--muted); padding: 60px 20px; background: var(--card); border: 1px dashed var(--line); border-radius: 14px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 10px; max-width: 90vw; display: none; }
+  .more { align-self: center; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>My X Feed</h1>
+    <nav aria-label="Pages"><a href="/" id="navLive"><span class="dot"></span>Live</a><a href="/archive" id="navArchive">Archive</a></nav>
+    <span class="me" id="me"></span>
+    <button id="claudeBtn" class="primary" hidden>Update tweets</button>
+    <button id="syncBtn" class="primary" hidden>Get new tweets</button>
+    <a id="loginBtn" class="btn primary" href="/login" hidden>Sign in with X</a>
+    <button id="logoutBtn" hidden>Sign out</button>
+  </div>
+</header>
+
+<main>
+  <aside>
+    <div class="panel">
+      <input type="search" id="q" placeholder="Search tweets and news…" aria-label="Search tweets and news">
+      <div class="pair">
+        <label class="field"><span id="timeLabel">Time</span><select id="time"></select></label>
+        <label class="field"><span>Order</span>
+          <select id="sort">
+            <option value="mix">Balanced mix</option>
+            <option value="new">Newest first</option>
+            <option value="likes">Most liked</option>
+            <option value="replies">Most discussed</option>
+            <option value="views">Most viewed</option>
+            <option value="old">Oldest first</option>
+          </select></label>
+      </div>
+      <div class="field"><span>Tags</span><div class="chips" id="tags"></div>
+        <form id="addTopic" class="add" hidden><input type="text" id="newTopic" placeholder="Add your own tag…" aria-label="Add your own tag" maxlength="40" dir="auto"><button>Add</button></form></div>
+    </div>
+    <details class="panel">
+      <summary>More filters</summary>
+      <label class="field"><span>Popularity</span>
+        <select id="minLikes">
+          <option value="0">Any</option>
+          <option value="50">50+ likes</option>
+          <option value="200">200+ likes</option>
+          <option value="500">500+ likes</option>
+        </select></label>
+      <div class="field">
+        <label class="row"><input type="checkbox" id="hideRts"> Hide reposts</label>
+        <label class="row"><input type="checkbox" id="onlyMedia"> Only with photos/videos</label>
+        <label class="row" id="repliesRow"><input type="checkbox" id="hideReplies"> Hide replies</label>
+        <label class="row" id="followersRow"><input type="checkbox" id="onlyFollowers"> Only people who follow me</label>
+      </div>
+    </details>
+    <details class="panel">
+      <summary>Accounts and news sites</summary>
+      <div class="chips" style="margin:12px 0 8px"><button class="chip" id="favOnly" aria-pressed="false">★ Favorites only</button></div>
+      <input type="search" id="findSource" placeholder="Find an account…" aria-label="Find an account">
+      <div class="authors" id="authors"></div>
+    </details>
+    <details class="panel">
+      <summary>Overview</summary>
+      <div class="stats" style="margin-top:12px">
+        <div class="stat"><b id="sTotal">0</b><span>tweets</span></div>
+        <div class="stat"><b id="sNews">0</b><span>news articles</span></div>
+        <div class="stat"><b id="sShown">0</b><span>showing now</span></div>
+        <div class="stat"><b id="sAuthors">0</b><span>accounts and sites</span></div>
+        <div class="stat"><b id="sFollowers">0</b><span>followers</span></div>
+      </div>
+      <p class="me" id="lastSync" style="margin:10px 0 0"></p>
+      <p class="me" id="autoSync" style="margin:4px 0 0"></p>
+      <p class="me" id="newsInfo" style="margin:4px 0 0"></p>
+      <p class="me" id="retention" style="margin:4px 0 0"></p>
+    </details>
+  </aside>
+
+  <div style="min-width:0">
+    <p class="intro" id="intro"></p>
+    <div class="active" id="active" style="margin-bottom:12px"></div>
+    <section class="feed" id="feed"></section>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let store = null, limit = 50;
+
+// Two pages share this file: Live has the last 24 hours, Archive has everything older that is still saved.
+const ARCHIVE = location.pathname === "/archive";
+const LIVE_MS = 24 * 3600e3;
+document.title = (ARCHIVE ? "Archive" : "Live") + " · My X Feed";
+$(ARCHIVE ? "navArchive" : "navLive").setAttribute("aria-current", "page");
+if (ARCHIVE) $("timeLabel").textContent = "Day";
+
+function toast(msg, ms = 5000) {
+  const t = $("toast"); t.textContent = msg; t.style.display = "block";
+  clearTimeout(toast.h); toast.h = setTimeout(() => (t.style.display = "none"), ms);
+}
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtNum = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(1) + "K" : n || 0);
+const fmtDate = (d) => new Date(d).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+
+// Turn tweet text + entities into safe HTML with links.
+function richText(t) {
+  let text = t.note_tweet?.text || t.text || "";
+  const urls = t.entities?.urls || [];
+  let html = esc(text);
+  for (const u of urls) {
+    const isMedia = u.media_key || /\/(photo|video)\/\d$/.test(u.expanded_url || "");
+    html = html.split(esc(u.url)).join(isMedia ? "" : `<a href="${esc(u.expanded_url)}" target="_blank" rel="noopener">${esc(u.display_url)}</a>`);
+  }
+  html = html.replace(/(^|\s)@(\w{1,15})/g, '$1<a href="https://x.com/$2" target="_blank" rel="noopener">@$2</a>');
+  html = html.replace(/(^|\s)#(\w+)/g, '$1<a href="https://x.com/hashtag/$2" target="_blank" rel="noopener">#$2</a>');
+  return html.trim();
+}
+
+function mediaHtml(t) {
+  const keys = t.attachments?.media_keys || [];
+  const imgs = keys.map((k) => store.media[k]).filter(Boolean)
+    .map((m) => `<a href="https://x.com/i/status/${t.id}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(m.url || m.preview_image_url)}" alt="${esc(m.alt_text || m.type)}"></a>`);
+  return imgs.length ? `<div class="media">${imgs.join("")}</div>` : "";
+}
+
+const user = (id) => store.users[id] || { name: "Unknown", username: "i", profile_image_url: "" };
+const refOf = (t, type) => t.referenced_tweets?.find((r) => r.type === type);
+const isRt = (t) => !!refOf(t, "retweeted") || !!t._repostedBy;
+const shownOf = (t) => store.tweets[refOf(t, "retweeted")?.id] || t;
+const avatar = (u) => u.profile_image_url ? `<img class="av" loading="lazy" src="${esc(u.profile_image_url)}" alt="">`
+  : `<span class="av ph" aria-hidden="true">${esc([...(u.name || "?")][0])}</span>`;
+const isReply = (t) => !!refOf(t, "replied_to");
+
+// Tags say what an item is about; clicking one filters by it. There are two kinds, shown and used
+// the same way: subjects ("economy") and words people are using now or that you added ("w:" + word).
+const isWord = (x) => x.startsWith("w:");
+const tagName = (x) => (isWord(x) ? x.slice(2) : store.tagLabels?.[x] || x);
+const hasTag = (i, x) => (isWord(x) ? hasTopic(i, x.slice(2)) : i.tags.includes(x));
+let byShown = new Map(); // tweet or article id -> its item
+let wordTags = []; // words in use on this page, most used first, after your own
+function tagsHtml(t) {
+  const i = byShown.get(t.id);
+  if (!i) return "";
+  const words = wordTags.filter((x) => hasTag(i, x)).slice(0, 3);
+  const list = [...(words.length ? i.tags.filter((x) => x !== "other") : i.tags), ...words];
+  return `<div class="tags">${list.map((x) => `<button class="tag" data-act="tag" data-key="${esc(x)}" aria-pressed="${f.tags.includes(x)}"><bdi>${esc(tagName(x))}</bdi></button>`).join("")}</div>`;
+}
+
+function renderTags() {
+  const pool = items.filter((i) => (!f.day || i.day === f.day) && !i.keys.some((k) => hidden.has(k)));
+  // A word that is already part of a subject's name would be a duplicate.
+  const labels = Object.values(store.tagLabels || {}).map((label) => ({ text: fold(label) }));
+  const hot = hotTopics().filter((w) => !myTopics.includes(w) && !labels.some((l) => hasTopic(l, w))).slice(0, 25);
+  wordTags = [...myTopics, ...hot].map((w) => "w:" + w);
+  const n = new Map();
+  for (const x of new Set([...Object.keys(store.tagLabels || {}), ...wordTags, ...f.tags])) n.set(x, pool.filter((i) => hasTag(i, x)).length);
+  const mine = new Set(myTopics.map((w) => "w:" + w));
+  const list = [...n.keys()].filter((x) => !mine.has(x) && (n.get(x) || f.tags.includes(x)))
+    .sort((a, b) => (a === "other") - (b === "other") || n.get(b) - n.get(a));
+  const few = 8, show = allTags ? list : list.filter((x, k) => k < few || f.tags.includes(x));
+  const button = (x) => `<button class="chip" data-act="tag" data-key="${esc(x)}" aria-pressed="${f.tags.includes(x)}"><bdi>${esc(tagName(x))}</bdi> <small>${n.get(x)}</small></button>`;
+  $("tags").innerHTML = [...mine].map((x) => `<span class="mine">${button(x)}<button class="chip" data-act="delTag" data-key="${esc(x)}" aria-label="Delete tag ${esc(tagName(x))}" title="Delete this tag">✕</button></span>`).join("") +
+    show.map(button).join("") + (list.length > few ? `<button class="chip" data-act="moreTags" data-key="">${allTags ? "Fewer tags" : "More tags"}</button>` : "");
+  $("addTopic").hidden = !allTags && list.length > few;
+}
+
+function newsHtml(t) {
+  const u = user(t.author_id);
+  return `<article class="tweet">
+    ${avatar(u)}
+    <div style="min-width:0">
+      <div class="head"><span class="name">${esc(u.name)}</span><span class="badge">news</span>${fresh.has(t.id) ? '<span class="badge fresh">new</span>' : ""}<time>· ${fmtDate(t.created_at)}</time></div>
+      <div class="text" dir="auto"><b>${esc(t._title)}</b>${t._summary ? "\n" + esc(t._summary) : ""}</div>
+      ${tagsHtml(t)}
+      <div class="metrics"><a href="${esc(t.id)}" target="_blank" rel="noopener noreferrer">Read article ↗</a></div>
+    </div>
+  </article>`;
+}
+
+function tweetHtml(t) {
+  if (t._news) return newsHtml(t);
+  let shown = t, rtBy = null;
+  const rt = refOf(t, "retweeted");
+  if (rt && store.tweets[rt.id]) { shown = store.tweets[rt.id]; rtBy = user(t.author_id); }
+  const u = user(shown.author_id);
+  const q = refOf(shown, "quoted");
+  const quoted = q && store.tweets[q.id];
+  const m = shown.public_metrics || {};
+  const followsMe = followerSet.has(t.author_id);
+  return `<article class="tweet">
+    ${avatar(u)}
+    <div style="min-width:0">
+      ${shown._repostedBy ? `<div class="rt">🔁 ${esc(shown._repostedBy)} reposted</div>` : rtBy ? `<div class="rt">🔁 ${esc(rtBy.name)} reposted</div>` : ""}
+      <div class="head">
+        <span class="name">${esc(u.name)}</span>
+        <span class="handle">@${esc(u.username)}</span>
+        <time>· ${fmtDate(shown.created_at)}</time>
+        ${fresh.has(t.id) ? '<span class="badge fresh">new</span>' : ""}
+        ${followsMe ? '<span class="badge">follows you</span>' : ""}
+        ${isReply(shown) ? '<span class="badge">reply</span>' : ""}
+      </div>
+      <div class="text" dir="auto">${richText(shown)}</div>
+      ${shown._hasMedia ? `<p class="rt"><a href="https://x.com/i/status/${shown.id}" target="_blank" rel="noopener">📷 View photo/video on X</a></p>` : ""}
+      ${mediaHtml(shown)}
+      ${quoted ? `<div class="quote"><b>${esc(user(quoted.author_id).name)}</b> <span class="handle">@${esc(user(quoted.author_id).username)}</span><div class="text">${richText(quoted)}</div>${mediaHtml(quoted)}</div>` : ""}
+      ${tagsHtml(shown)}
+      <div class="metrics">
+        <span>💬 ${fmtNum(m.reply_count)}</span><span>🔁 ${fmtNum(m.retweet_count)}</span><span>❤️ ${fmtNum(m.like_count)}</span>
+        ${m.impression_count ? `<span>👁 ${fmtNum(m.impression_count)}</span>` : ""}
+        <a href="https://x.com/${esc(u.username)}/status/${shown.id}" target="_blank" rel="noopener">Open on X ↗</a>
+      </div>
+    </div>
+  </article>`;
+}
+
+let followerSet = new Set();
+
+// ---------- filters (remembered in this browser) ----------
+const FILTERS = ARCHIVE ? "filters-archive" : "filters";
+const DEFAULTS = { q: "", hours: 0, day: "", tags: [], minLikes: 0, sort: "mix", hideRts: false, onlyMedia: false, hideReplies: false, onlyFollowers: false, favOnly: false, picked: [] };
+const saved = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+let f = { ...DEFAULTS, ...saved(FILTERS, {}), q: "", find: "" };
+if (f.topics) { f.tags = [...f.tags, ...f.topics.map((w) => "w:" + w)]; delete f.topics; } // from the older, separate list
+let favorites = new Set(saved("favorites", []));
+let myTopics = saved("myTopics", []), allTags = false;
+let hidden = new Set(saved("hidden", []));
+const TIMES = [[0, "24 hours"], [12, "12 hours"], [3, "3 hours"], [1, "1 hour"]];
+if (ARCHIVE || !TIMES.some(([h]) => h === f.hours)) f.hours = 0;
+const dayOf = (ms) => { const d = new Date(ms); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-"); };
+const dayName = (day) => new Date(day + "T12:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+const CHECKS = { hideRts: "No reposts", onlyMedia: "With photos/videos", hideReplies: "No replies", onlyFollowers: "Follows me" };
+
+function persist() {
+  localStorage.setItem(FILTERS, JSON.stringify({ ...f, q: "" }));
+  localStorage.setItem("favorites", JSON.stringify([...favorites]));
+  localStorage.setItem("hidden", JSON.stringify([...hidden]));
+}
+
+// Hebrew text uses several kinds of quote marks; treat them as the same.
+const norm = (x) => String(x ?? "").toLowerCase().replace(/[״“”]/g, '"').replace(/[׳‘’]/g, "'");
+
+// Hebrew spellings differ in double yod or vav (the same name can be written both ways).
+const fold = (x) => norm(x).replace(/יי+/g, "י").replace(/וו+/g, "ו");
+
+// Every item gets its sources: the author and, for a repost, also the person who reposted it.
+// everything = all saved items; items = the ones that belong on this page.
+let everything = [], items = [], sources = new Map();
+let known = null; // ids already here when the page opened
+const fresh = new Set(); // ids that arrived since
+const keyOf = (u) => (String(u.id).startsWith("news:") ? u.id : "@" + u.username.toLowerCase());
+function buildItems() {
+  sources = new Map();
+  const byName = new Map();
+  for (const u of Object.values(store.users)) if (u.username) byName.set(u.name.trim(), u);
+  const add = (u, news) => { const key = u.username ? keyOf(u) : "name:" + u.name; if (!sources.has(key)) sources.set(key, { key, user: u, news }); return key; };
+  everything = Object.values(store.tweets).filter((t) => t._home).map((t) => {
+    const shown = shownOf(t), u = user(shown.author_id);
+    const keys = new Set([add(u, !!t._news)]);
+    if (shown !== t) keys.add(add(user(t.author_id), false));
+    const by = (shown._repostedBy || "").trim();
+    if (by) keys.add(add(byName.get(by) || { name: by }, false));
+    const m = shown.public_metrics || {};
+    return { t, shown, keys: [...keys], tags: shown.tags || [], news: !!t._news, time: Date.parse(shown.created_at), day: dayOf(Date.parse(shown.created_at)), text: fold((shown.note_tweet?.text || shown.text) + " " + u.name + " " + u.username),
+      likes: m.like_count || 0, replies: m.reply_count || 0, views: m.impression_count || 0 };
+  });
+  byShown = new Map(everything.map((i) => [i.shown.id, i]));
+  if (known) for (const { t } of everything) if (!known.has(t.id)) { known.add(t.id); fresh.add(t.id); }
+  // Someone first seen only as a reposter may now have a username: carry the choices over.
+  for (const [name, u] of byName) for (const set of [favorites, hidden]) if (set.delete("name:" + name)) set.add(keyOf(u));
+  f.picked = f.picked.map((k) => (k.startsWith("name:") && byName.has(k.slice(5)) ? keyOf(byName.get(k.slice(5))) : k));
+}
+
+// Live: words used by the most different accounts. Archive: words in the most tweets and articles,
+// because most of it comes from a few news sites.
+const STOP = new Set(("הפכה הפך למי ומה רון הפוליטי פוליטי פוליטית באוקטובר מדיניות הסכמים לשלטון שלטון השלטון יהודית יהודי יהודים באופן אופן פתיחת פתיחה הודעה הודעת המלצה המלצת ברית נשאר נשארו עתיד בפתח פתח מחנה חיים ערוץ נגמר מחוז הארץ פנים ראשי אנשי פעוט משרד מלא מלאה בצע ועד שכל אמת חזר משא קור יו\"ר ח\"כים ח\"כ משפט הכנסת הבריאות הביטחון משפחה החוץ נפץ לבקש ארכה אחריות הרשימה רשימה מדינות שלישית שלישי טוענים מפלגתו מפלגה במסגרת מסגרת הגבלות ביטול חולים סיעתו סיעה מיעוט פרטים המנדט מנדט בנוגע הוציא הפילו הציג אמון רשות ניתן קורא מחיר מקור נכתב מהלך שופט חבל שום להן כוח ששת ככל כלא נער בתי חיות סוכנות הידיעות דיווחים התקבלה הכרעה הצליח להרכיב בימים בבסיס במישור בדרום בצפון ממשלה תקשורת פוליטיקה ביטחון כלכלה חמושים משרתים המס נשים אלימות בית עבר ארגון הודיע הודיעה חברי חבר הקמת רקע בראשות חמישה ארבעה שלושה שישה שבעה שניים עשרות מאות אלפי משותפת המשותפת מקורות לפעול מתווה תפקיד כוחות קיבל קיבלה מפלגת מרכז ליד טען טענה טוען חצי עיר בעקבות האחרונות ניסיון שירות מערכת נהרגו החליט החליטה צפוי צפויה צפויים בכיר בכירים מסרה מסר הגיע הגיעה הגיעו ביחד דובר טרם עלה עולה כלל ידע יודע יודעת עבור לבד לכן נכון הורה לילה הציבור שידור העליונים דרמטית דרמטי מעניין מדהים תמונות עבודה תקווה השבעת יונתן בני אדם אדם נמצא נמצאת נמצאים מספר לדבר דיבר מדבר נראה ברור קשה רבים רבות רבה רב חברה קבוצת נושא מצב המצב זמן הזמן ביותר לאורך בקרב הקרוב הקרובים הקרובה השנים חודש חודשים שבוע שבועות דקות שעה בוקר ערב הערב הבוקר כתב כתבה כתבת פרשן סיפור סיפר סיפרה חשף נחשף נחשפת כולל לצד לרבות בנוסף בעוד בעבר בשנת היחיד היחידה לתת נתן לקחת לקח ללכת לבוא לומר להגיד לראות רואה רואים לדעת להיכנס להגיע להביא להקים לקיים לקבל להעביר ביקש ביקשה קרא קראה פנה פועל פועלים עומד עומדת עומדים הולך הולכת חושב חושבת חושבים מבין מבינים תושבי תושבים מתוך מעל מתחת בלבד לחלוטין מיוחד מיוחדת אתר תוך גבי ידי יחד שאר רוב מרבית אפילו הללו כלומר לכך מכך בכך שכן ולכן לאן היכן מתי וכי האם עצמי כיום ואילו אולם אך ואף תגובה בתגובה לדברי לדבריו לדבריה דברי הכי רוב מאז אביב גוש ראש רגע ישראל ישראלי ישראלית ישראלים מדינה מדינת ממשלת נגד דעה כולם כולנו לקראת חוק של את על לא זה כי גם אם או אבל הוא היא הם הן אני אתה אתם אנחנו יש אין עם כל מה מי איך למה כמו רק עוד כבר היה היתה הייתה היו יהיה תהיה להיות יותר פחות בין אחרי לפני עד אל אז כך כן כדי שלא שלו שלה שלי שלך שלנו שלהם אותו אותה אותם אותי אתכם לו לה לי לך לנו להם בו בה בהם זו זאת אלה אלו הזה הזאת הזו האלה כאן שם פה היום אתמול מחר עכשיו כעת עדיין תמיד אף פעם מאוד ממש הרבה כמה ככה לכל בכל מכל הכל הכול אחד אחת שני שתי שלוש שנים שנה ימים יום שעות השנה השבוע חדש חדשה חדשות ראשון ראשונה לראשונה אחר אחרת אחרים אחרון האחרון האחרונה האחרונים צריך צריכים יכול יכולה יכולים רוצה רוצים אומר אומרת אמר אמרה אומרים איש אנשים האנשים דבר דברים משהו מישהו מול נגד תחת דרך לפי בגלל למרות ללא בלי בתוך מתוך לתוך אחריו אשר כאשר כמעט אולי פשוט בעצם דווקא איזה איזו לאחר במהלך סביב עצמו עצמם עצמה ואז וגם ולא וזה והוא והיא שהוא שהיא שזה שהם שיש שאין שאני מזה בזה לזה מהם ממנו אליו עליו עליה עליהם איתו איתם לעשות עושה עושים לפחות מיליון מיליארד אלף שקל שקלים טוב טובה גדול גדולה הגדול הגדולה חשוב מדי בסוף סוף בפני כלפי לבין ועוד צפו חלק מקום פרסום תודה וכן הנה היי אפשר באמת לגמרי שוב הפך הופך במקום בשביל אצל לעומת כזה כזו כאלה משום " +
+  "the and for that with this from you are was not have has his her its they but who what all can will about more than one our out into over been were their there would could just like https http www com co il rt amp").split(" "));
+function hotTopics() {
+  const seen = new Map();
+  const add = (w, i) => { if (!seen.has(w)) seen.set(w, new Set()); seen.get(w).add(ARCHIVE ? i.t.id : i.keys[0]); };
+  for (const i of items) {
+    if ((f.day && i.day !== f.day) || i.keys.some((k) => hidden.has(k))) continue;
+    const text = norm(i.news ? i.t._title + " . " + (ARCHIVE ? i.t._summary : "") : i.shown.text).replace(/https?:\S*(\s\S+\.\S+)?|@\w+/g, " . ");
+    // Phrases never cross punctuation, so split on it first.
+    for (const part of text.split(/[^\p{L}\p{M}"'\s]+|\s["']|["']\s/u)) {
+      const words = part.match(/[\p{L}][\p{L}\p{M}]*(?:["'][\p{L}]+)*/gu) || [];
+      words.forEach((w, n) => {
+        if (w.length < 3 || STOP.has(w)) return;
+        add(w, i);
+        const next = words[n + 1];
+        if (next?.length >= 3 && !STOP.has(next)) add(w + " " + next, i);
+      });
+    }
+  }
+  // Join forms with a one-letter Hebrew prefix to the plain word (for example "and X", "to X").
+  for (const [w, who] of [...seen].sort((a, b) => b[0].length - a[0].length)) {
+    const stem = w.slice(1);
+    if (!/^[והבלמשכ]/.test(w)) continue;
+    if (STOP.has(stem)) { seen.delete(w); continue; }
+    if (stem.length < 3) continue;
+    if (seen.has(stem)) { for (const k of who) seen.get(stem).add(k); seen.delete(w); }
+  }
+  // Join the two spellings of a word, keeping the more common one.
+  const best = new Map();
+  for (const [w, who] of [...seen].sort((a, b) => b[1].size - a[1].size)) {
+    const first = best.get(fold(w));
+    if (first) { for (const k of who) seen.get(first).add(k); seen.delete(w); } else best.set(fold(w), w);
+  }
+  const min = ARCHIVE ? 3 : 5;
+  for (const [w, who] of seen) if (who.size < min) seen.delete(w);
+  // When a word appears mostly inside one phrase, keep only the phrase.
+  for (const [w, who] of [...seen]) {
+    if (!w.includes(" ")) continue;
+    for (const part of w.split(" ")) for (const x of [part, part.slice(1)]) if (seen.has(x) && seen.get(x).size <= who.size * 1.5) seen.delete(x);
+  }
+  return [...seen].sort((a, b) => b[1].size - a[1].size || b[0].length - a[0].length).map(([w]) => w);
+}
+
+// A word matches whole words only, allowing Hebrew prefix letters before it.
+const topicTests = new Map();
+function hasTopic(i, w) {
+  if (!topicTests.has(w)) topicTests.set(w, new RegExp("(?<!\\p{L})[והבלמשכ]{0,3}" + fold(w).replace(/[.*+?^$()|{}\[\]\\\/]/g, "\\$&") + "(?!\\p{L})", "u"));
+  return topicTests.get(w).test(i.text);
+}
+
+// Everything except the choice of accounts, so the account list can show counts.
+function matching() {
+  const words = fold(f.q).split(/\s+/).filter(Boolean), since = f.hours ? Date.now() - f.hours * 3600e3 : 0;
+  return items.filter((i) =>
+    i.time >= since && (!f.day || i.day === f.day) && words.every((w) => i.text.includes(w)) &&
+    (!f.tags.length || f.tags.some((x) => hasTag(i, x))) &&
+    (!f.minLikes || i.likes >= f.minLikes) &&
+    (!f.hideRts || !isRt(i.t)) && (!f.hideReplies || !isReply(i.shown)) &&
+    (!f.onlyMedia || i.shown._hasMedia || i.shown.attachments?.media_keys?.length) &&
+    (!f.onlyFollowers || followerSet.has(i.t.author_id)));
+}
+
+function ordered(list) {
+  const newest = (a, b) => b.time - a.time;
+  if (f.sort === "old") return list.sort((a, b) => a.time - b.time);
+  if (f.sort in { likes: 1, replies: 1, views: 1 }) return list.sort((a, b) => b[f.sort] - a[f.sort] || newest(a, b));
+  list.sort(newest);
+  if (f.sort !== "mix") return list;
+  // Balanced mix: one news article after every three tweets, each newest first.
+  const tweets = list.filter((i) => !i.news), news = list.filter((i) => i.news), out = [];
+  while (tweets.length || news.length) out.push(...tweets.splice(0, 3), ...news.splice(0, 1));
+  return out;
+}
+
+// Redrawing an unchanged list would close it while it is open.
+function setOptions(select, options, value) {
+  const html = options.map(([v, label]) => `<option value="${esc(v)}">${esc(label)}</option>`).join("");
+  if (select.dataset.html !== html) { select.innerHTML = html; select.dataset.html = html; }
+  select.value = value;
+}
+
+function renderSources(base) {
+  const counts = new Map();
+  for (const i of base) for (const k of i.keys) counts.set(k, (counts.get(k) || 0) + 1);
+  const find = norm(f.find).trim();
+  const row = (x) => {
+    const name = x.user.name, on = f.picked.includes(x.key), off = hidden.has(x.key), fav = favorites.has(x.key), k = esc(x.key);
+    return `<div class="source ${on ? "on" : ""} ${off ? "off" : ""}">
+      <button class="star" data-act="fav" data-key="${k}" aria-pressed="${fav}" aria-label="Favorite ${esc(name)}" title="Favorite">${fav ? "★" : "☆"}</button>
+      <button class="author-btn" data-act="pick" data-key="${k}" aria-pressed="${on}" title="${esc(name)}">${avatar(x.user)}<span class="nm" dir="auto">${esc(name)}</span><span class="n">${counts.get(x.key) || 0}</span></button>
+      <button class="hide" data-act="hide" data-key="${k}" aria-label="${off ? "Show" : "Hide"} ${esc(name)}" title="${off ? "Show again" : "Hide from the list"}">${off ? "Show" : "Hide"}</button>
+    </div>`;
+  };
+  const list = [...sources.values()]
+    .filter((x) => (!find || norm(x.user.name + " " + (x.user.username || "")).includes(find)) && (counts.get(x.key) || f.picked.includes(x.key) || favorites.has(x.key) || hidden.has(x.key)))
+    .sort((a, b) => (counts.get(b.key) || 0) - (counts.get(a.key) || 0) || a.user.name.localeCompare(b.user.name));
+  const group = (title, xs) => (xs.length ? `<h3>${title} (${xs.length})</h3>` + xs.map(row).join("") : "");
+  const open = list.filter((x) => !hidden.has(x.key));
+  const box = $("authors"), top = box.scrollTop;
+  box.innerHTML = group("Favorites", open.filter((x) => favorites.has(x.key))) + group("Accounts", open.filter((x) => !x.news && !favorites.has(x.key))) +
+    group("News sites", open.filter((x) => x.news && !favorites.has(x.key))) + group("Hidden", list.filter((x) => hidden.has(x.key))) || '<span class="me">No accounts found</span>';
+  box.scrollTop = top;
+}
+
+function renderActive() {
+  const c = [];
+  if (f.q.trim()) c.push(["clear-q", "", "Search: " + f.q.trim()]);
+  if (f.day) c.push(["day", "", dayName(f.day)]);
+  if (f.hours) c.push(["time", 0, "Last " + TIMES.find(([h]) => h === f.hours)[1]]);
+  for (const x of f.tags) c.push(["tag", x, tagName(x)]);
+  if (f.minLikes) c.push(["clear-likes", "", f.minLikes + "+ likes"]);
+  for (const k in CHECKS) if (f[k]) c.push(["clear-check", k, CHECKS[k]]);
+  if (f.favOnly) c.push(["favOnly", "", "Favorites"]);
+  for (const k of f.picked) c.push(["pick", k, sources.get(k)?.user.name || k.replace(/^name:/, "")]);
+  $("active").innerHTML = c.map(([act, key, label]) => `<button class="chip" data-act="${act}" data-key="${esc(key)}" aria-label="Remove filter ${esc(label)}">${esc(label)} ✕</button>`).join("") +
+    (c.length ? '<button class="chip" data-act="clear">Clear all</button>' : "");
+}
+
+function render() {
+  if (!store) return;
+  const focus = document.activeElement?.dataset?.act && { ...document.activeElement.dataset, box: document.activeElement.closest("[id]:not(button)")?.id };
+
+  const edge = Date.now() - LIVE_MS;
+  items = everything.filter((i) => (ARCHIVE ? i.time < edge : i.time >= edge));
+
+  // These two need data that only the X API provides.
+  $("followersRow").hidden = !store.followerIds.length;
+  $("repliesRow").hidden = !items.some((i) => isReply(i.shown));
+  if ($("followersRow").hidden) f.onlyFollowers = false;
+  if ($("repliesRow").hidden) f.hideReplies = false;
+
+  if (document.activeElement !== $("q")) $("q").value = f.q;
+  for (const k in CHECKS) $(k).checked = f[k];
+  $("minLikes").value = f.minLikes;
+  $("sort").value = f.sort;
+  $("favOnly").setAttribute("aria-pressed", f.favOnly);
+  if (ARCHIVE) {
+    const days = [...new Set(items.map((i) => i.day))].sort().reverse();
+    if (f.day && !days.includes(f.day)) f.day = ""; // that day has been deleted
+    setOptions($("time"), [["", "All days"], ...days.map((d) => [d, dayName(d)])], f.day);
+  } else setOptions($("time"), TIMES.map(([h, label]) => [h, label]), f.hours);
+  renderTags();
+
+  const base = matching();
+  const list = ordered(base.filter((i) =>
+    (f.picked.length ? i.keys.some((k) => f.picked.includes(k)) : !i.keys.some((k) => hidden.has(k))) &&
+    (!f.favOnly || i.keys.some((k) => favorites.has(k)))));
+  renderSources(base);
+  renderActive();
+
+  const news = items.filter((i) => i.news).length;
+  $("sTotal").textContent = items.length - news;
+  $("sNews").textContent = news;
+  $("sShown").textContent = list.length;
+  $("sAuthors").textContent = new Set(items.flatMap((i) => i.keys)).size;
+  $("sFollowers").textContent = store.followerIds.length;
+  $("lastSync").textContent = store.lastSync ? "Tweets last updated " + fmtDate(store.lastSync) : "";
+
+  const feed = $("feed");
+  if (!items.length) feed.innerHTML = ARCHIVE ? '<div class="empty">The archive is empty. Tweets and news move here 24 hours after they were posted.</div>'
+    : '<div class="empty">Nothing from the last 24 hours.<br>Click <b>Update tweets</b> to get new tweets. Older ones are in the <a href="/archive">Archive</a>.</div>';
+  else if (!list.length) feed.innerHTML = `<div class="empty">${f.favOnly && !favorites.size ? "You have no favorites yet. Click ☆ next to an account to add one." : "Nothing matches your filters."}</div>`;
+  else feed.innerHTML = list.slice(0, limit).map((i) => tweetHtml(i.t)).join("") +
+    (list.length > limit ? `<button class="more" id="more">Show more (${list.length - limit} left)</button>` : "");
+
+  // Redrawing replaces the buttons, so give keyboard focus back to the same one.
+  if (focus?.box) [...document.querySelectorAll("#" + focus.box + " [data-act]")].find((b) => b.dataset.act === focus.act && b.dataset.key === focus.key)?.focus({ preventScroll: true });
+}
+
+const toggle = (list, x) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
+function act(name, key) {
+  if (name === "time") f.hours = Number(key);
+  else if (name === "day") f.day = key;
+  else if (name === "tag") f.tags = toggle(f.tags, key);
+  else if (name === "moreTags") { allTags = !allTags; return render(); }
+  else if (name === "delTag") { myTopics = myTopics.filter((w) => "w:" + w !== key); f.tags = f.tags.filter((x) => x !== key); localStorage.setItem("myTopics", JSON.stringify(myTopics)); }
+  else if (name === "pick") f.picked = toggle(f.picked, key);
+  else if (name === "favOnly") f.favOnly = !f.favOnly;
+  else if (name === "fav") { favorites.has(key) ? favorites.delete(key) : favorites.add(key); hidden.delete(key); }
+  else if (name === "hide") { hidden.has(key) ? hidden.delete(key) : hidden.add(key); favorites.delete(key); f.picked = f.picked.filter((k) => k !== key); }
+  else if (name === "clear-q") { f.q = ""; $("q").value = ""; }
+  else if (name === "clear-likes") f.minLikes = 0;
+  else if (name === "clear-check") f[key] = false;
+  else if (name === "clear") { f = { ...DEFAULTS, sort: f.sort, find: f.find }; $("q").value = ""; }
+  limit = 50; persist(); render();
+}
+
+async function load() {
+  const text = await (await fetch("/api/tweets")).text();
+  if (text === load.last) return; // nothing added or deleted
+  load.last = text;
+  store = JSON.parse(text);
+  followerSet = new Set(store.followerIds);
+  addNews(); buildItems(); render();
+}
+
+// News articles are shown in the same list as tweets.
+let newsItems = [];
+function addNews() {
+  for (const id in store.tweets) if (store.tweets[id]._news) delete store.tweets[id];
+  for (const n of newsItems) {
+    const site = "news:" + n.source;
+    store.users[site] = { id: site, name: n.sourceName, username: n.source };
+    store.tweets[n._id] = { id: n._id, author_id: site, created_at: n.publishedAt, text: n.title + " " + n.summary, _title: n.title, _summary: n.summary, tags: n.tags, _news: true, _home: true };
+  }
+}
+
+// Asking for news also makes the server fetch new articles when it is time.
+async function loadNews() {
+  try {
+    const r = await fetch("/api/news");
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    $("newsInfo").textContent = `News checked ${fmtDate(j.lastFetch)}, every ${j.minutes} minutes while this page is open` +
+      (j.errors.length ? ". Not updated: " + j.errors.join("; ") : "");
+    const text = JSON.stringify(j.items);
+    if (text === loadNews.last) return;
+    loadNews.last = text;
+    newsItems = j.items;
+    addNews(); buildItems(); render();
+  } catch (e) { $("newsInfo").textContent = "News could not be loaded: " + e.message; }
+}
+
+async function status() {
+  const s = await (await fetch("/api/status")).json();
+  $("loginBtn").hidden = s.signedIn || !s.configured;
+  $("claudeBtn").hidden = s.signedIn || ARCHIVE;
+  $("logoutBtn").hidden = !s.signedIn;
+  $("syncBtn").hidden = !s.signedIn || ARCHIVE;
+  $("intro").textContent = ARCHIVE ? `Posted more than 24 hours ago. Everything is deleted ${s.retentionDays} days after it was saved.`
+    : "Posted in the last 24 hours. New items appear by themselves, and older ones move to the Archive.";
+  $("me").textContent = s.me ? `@${s.me.username}` : "";
+  $("retention").textContent = `Tweets and news are deleted ${s.retentionDays} days after they are saved`;
+  $("autoSync").textContent = !s.signedIn ? 'To get new tweets, click Update tweets' : s.lastError ? "Last update failed: " + s.lastError
+    : s.autoSyncMinutes > 0 ? `Updates automatically every ${s.autoSyncMinutes} minutes` : "Automatic updates are off";
+  return s;
+}
+
+async function doSync() {
+  const b = $("syncBtn"); b.disabled = true; b.textContent = "Downloading…";
+  try {
+    const r = await fetch("/api/sync", { method: "POST" });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    toast(`${j.added} new tweets · ${j.total} saved · ${j.followers} followers` + (j.notes.length ? "\n" + j.notes.join(" ") : ""), 8000);
+    await status(); await load();
+  } catch (e) { toast(e.message, 10000); }
+  b.disabled = false; b.textContent = "Get new tweets";
+}
+
+$("syncBtn").onclick = doSync;
+$("claudeBtn").onclick = async () => {
+  const b = $("claudeBtn"); b.disabled = true;
+  try {
+    const r = await fetch("/api/update-tweets", { method: "POST" });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    toast("Claude is opening in a new window. Approve its requests there; new tweets will appear here when it finishes.", 15000);
+  } catch (e) { toast(e.message, 10000); }
+  b.disabled = false;
+};
+$("logoutBtn").onclick = async () => { await fetch("/logout", { method: "POST" }); status(); };
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]");
+  if (b) act(b.dataset.act, b.dataset.key);
+});
+// Favorites and hidden accounts are shared by both pages, also when both are open.
+addEventListener("storage", (e) => {
+  if (!["favorites", "hidden", "myTopics"].includes(e.key)) return;
+  myTopics = saved("myTopics", []);
+  favorites = new Set(saved("favorites", [])); hidden = new Set(saved("hidden", []));
+  render();
+});
+$("addTopic").onsubmit = (e) => {
+  e.preventDefault();
+  const w = $("newTopic").value.trim().replace(/\s+/g, " ");
+  if (!w) return;
+  if (!myTopics.includes(w)) { myTopics.push(w); localStorage.setItem("myTopics", JSON.stringify(myTopics)); }
+  $("newTopic").value = "";
+  if (!f.tags.includes("w:" + w)) act("tag", "w:" + w); else render();
+};
+$("favOnly").onclick = () => act("favOnly");
+$("q").oninput = () => { f.q = $("q").value; limit = 50; render(); };
+$("findSource").oninput = () => { f.find = $("findSource").value; render(); };
+for (const k in CHECKS) $(k).onchange = () => { f[k] = $(k).checked; limit = 50; persist(); render(); };
+$("time").onchange = () => act(ARCHIVE ? "day" : "time", $("time").value);
+$("minLikes").onchange = () => { f.minLikes = Number($("minLikes").value); limit = 50; persist(); render(); };
+$("sort").onchange = () => { f.sort = $("sort").value; limit = 50; persist(); render(); };
+$("feed").onclick = (e) => { if (e.target.id === "more") { limit += 50; render(); } };
+
+(async () => {
+  const s = await status();
+  await load();
+  loadNews().then(() => { known = new Set(everything.map((i) => i.t.id)); });
+  if (s.signedIn && new URLSearchParams(location.search).has("synced")) {
+    history.replaceState(null, "", "/"); doSync();
+  }
+  // Show tweets from automatic updates without reloading the page.
+  setInterval(async () => {
+    try {
+      await status();
+      await load();
+      await loadNews();
+      render(); // moves items that just passed 24 hours
+    } catch { /* server stopped; try again next minute */ }
+  }, 60 * 1000);
+})();
+</script>
+</body>
+</html>

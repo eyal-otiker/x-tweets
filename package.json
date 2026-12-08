@@ -1,0 +1,13 @@
+{
+  "name": "x-tweets",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local website to browse tweets from people you follow on X",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1",
+    "mongodb": "^7.10.0"
+  }
+}
