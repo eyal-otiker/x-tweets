@@ -1,10 +1,10 @@
 // Subject tags chosen by Claude after reading each tweet.
-//   node tag-tweets.js --list    prints tweets that have no tags from Claude yet
-//   node tag-tweets.js < lines   saves tags, one tweet per line: <id> <tag>,<tag>   (1 to 3 tags)
+//   node scripts/tag-tweets.js --list    prints tweets that have no tags from Claude yet
+//   node scripts/tag-tweets.js < lines   saves tags, one tweet per line: <id> <tag>,<tag>   (1 to 3 tags)
 // A line can also add a tag for a new subject:   new <key>: <name> = <keyword>|<keyword>
 const fs = require("fs");
-const { openAppDb } = require("./db");
-const { loadTags, fold } = require("./tags");
+const { openAppDb } = require("../src/db");
+const { loadTags, fold } = require("../src/tags");
 
 const MAX_NEW = 3; // new tags in one run
 const MIN_TWEETS = 3; // tweets in the same run that a new tag must be given to

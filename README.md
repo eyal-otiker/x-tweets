@@ -23,7 +23,7 @@ The shortcut **My X Feed** in the Windows Startup folder runs the website in the
 
 ## Tags
 
-Every tweet and article has 1 to 3 tags that say what it is about. Claude tags tweets by reading them during each update; news is tagged by keywords. All tags are stored in MongoDB, in the `tags` collection; changes there appear on the website within a minute, without a restart. `default-tags.json` has only the starting list for a new computer. When at least 3 new tweets share a subject that has no tag, Claude adds one (up to 3 per update). The starting tags stay; an added tag is deleted after 7 days without new tweets (`retentionDays`). Names and words that many people are using now are added as tags automatically, and you can add your own. Click a tag to filter by it. The most used tags are shown first; click **More tags** to see the rest or add your own.
+Every tweet and article has 1 to 3 tags that say what it is about. Claude tags tweets by reading them during each update; news is tagged by keywords. All tags are stored in MongoDB, in the `tags` collection; changes there appear on the website within a minute, without a restart. `src/default-tags.json` has only the starting list for a new computer. When at least 3 new tweets share a subject that has no tag, Claude adds one (up to 3 per update). The starting tags stay; an added tag is deleted after 7 days without new tweets (`retentionDays`). Names and words that many people are using now are added as tags automatically, and you can add your own. Click a tag to filter by it. The most used tags are shown first; click **More tags** to see the rest or add your own.
 
 ## Filters
 
@@ -31,7 +31,7 @@ Search, time, order, and tags are always visible. Open **More filters** for popu
 
 ## Free: automatic news
 
-While the website is open in a browser, it adds new articles from N12 / mako, The Seventh Eye, Ynet, Walla, Globes, Haaretz, Maariv and Zman Israel every 15 minutes (`newsMinutes` in `config.json`, minimum 5). Feeds are listed at the top of `news.js`. Articles are deleted after 7 days, like tweets.
+While the website is open in a browser, it adds new articles from N12 / mako, The Seventh Eye, Ynet, Walla, Globes, Haaretz, Maariv and Zman Israel every 15 minutes (`newsMinutes` in `config.json`, minimum 5). Feeds are listed at the top of `src/news.js`. Articles are deleted after 7 days, like tweets.
 
 # Paid: automatic updates with the X API
 

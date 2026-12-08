@@ -1,6 +1,6 @@
 // Subject tags. They are stored in MongoDB, in the "tags" collection:
 //   { _id: key, label: name on the website, words: "keyword|keyword", fixed: true, order }
-// Claude tags tweets by reading them (see tag-tweets.js); news, and tweets that Claude has not
+// Claude tags tweets by reading them (see scripts/tag-tweets.js); news, and tweets that Claude has not
 // tagged yet, are tagged by the keywords. A * at the end of a keyword allows any ending.
 // "personal" (jokes, small talk) and "other" (no clear subject) have no keywords.
 // Tags that Claude adds have usedAt instead of fixed, and are deleted when not used (see db.js).

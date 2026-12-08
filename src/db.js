@@ -1,8 +1,7 @@
 // MongoDB storage for tweets. TTL indexes make MongoDB itself delete each tweet
 // a set number of days after it was first saved, even when the website is not running.
-const fs = require("fs");
-const path = require("path");
 const { MongoClient } = require("mongodb");
+const config = require("./config");
 
 const META = ["me", "followerIds", "lastSync", "newestId", "followersSyncedAt"];
 
@@ -54,10 +53,7 @@ function openDb({ url = "mongodb://127.0.0.1:27017", name = "x_tweets", retentio
   return { init, meta, load, save, retentionDays, raw: db, close: () => client.close() };
 }
 
-function openAppDb() {
-  const file = path.join(__dirname, "config.json");
-  const config = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
-  return openDb({ url: config.mongoUrl, name: config.mongoDatabase, retentionDays: Number(config.retentionDays ?? 7) });
-}
+// The database chosen in config.json.
+const openAppDb = () => openDb({ url: config.mongoUrl, name: config.mongoDatabase, retentionDays: config.retentionDays });
 
 module.exports = { openDb, openAppDb };

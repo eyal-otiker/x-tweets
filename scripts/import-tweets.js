@@ -1,8 +1,8 @@
 // Adds tweets collected from the browser to MongoDB (no X API needed).
-// Usage: pipe the tweets in, one per line: node import-tweets.js < tweets
+// Usage: pipe the tweets in, one per line: node scripts/import-tweets.js < tweets
 // Each line: [id, handle, name, createdAt, repostedBy, text, replies, reposts, likes, views, hasMedia]
 const fs = require("fs");
-const { openAppDb } = require("./db");
+const { openAppDb } = require("../src/db");
 
 const db = openAppDb();
 
