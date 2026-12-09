@@ -1,9 +1,9 @@
 // Drawing the page: the feed, the account list and the active filters.
 // Everything except the choice of accounts, so the account list can show counts.
 function matching() {
-  const words = fold(f.q).split(/\s+/).filter(Boolean), since = f.hours ? Date.now() - f.hours * 3600e3 : 0;
+  const words = fold(f.q).split(/\s+/).filter(Boolean);
   return items.filter((i) =>
-    i.time >= since && (!f.day || i.day === f.day) && words.every((w) => i.text.includes(w)) &&
+    inTime(i) && words.every((w) => i.text.includes(w)) &&
     (!f.tags.length || f.tags.some((x) => hasTag(i, x))) &&
     (!f.minLikes || i.likes >= f.minLikes) &&
     (!f.hideRts || !isRt(i.t)) && (!f.hideReplies || !isReply(i.shown)) &&
@@ -58,8 +58,7 @@ function renderSources(base) {
 function renderActive() {
   const c = [];
   if (f.q.trim()) c.push(["clear-q", "", "Search: " + f.q.trim()]);
-  if (f.day) c.push(["day", "", dayName(f.day)]);
-  if (f.hours) c.push(["time", 0, "Last " + TIMES.find(([h]) => h === f.hours)[1]]);
+  if (f.time !== DEFAULTS.time) c.push(["time", DEFAULTS.time, timeName(f.time)]);
   for (const x of f.tags) c.push(["tag", x, tagName(x)]);
   if (f.minLikes) c.push(["clear-likes", "", f.minLikes + "+ likes"]);
   for (const k in CHECKS) if (f[k]) c.push(["clear-check", k, CHECKS[k]]);
@@ -73,8 +72,6 @@ function render() {
   if (!store) return;
   const focus = document.activeElement?.dataset?.act && { ...document.activeElement.dataset, box: document.activeElement.closest("[id]:not(button)")?.id };
 
-  const edge = Date.now() - LIVE_MS;
-  items = everything.filter((i) => (ARCHIVE ? i.time < edge : i.time >= edge));
 
   // These two need data that only the X API provides.
   $("followersRow").hidden = !store.followerIds.length;
@@ -87,11 +84,9 @@ function render() {
   $("minLikes").value = f.minLikes;
   $("sort").value = f.sort;
   $("favOnly").setAttribute("aria-pressed", f.favOnly);
-  if (ARCHIVE) {
-    const days = [...new Set(items.map((i) => i.day))].sort().reverse();
-    if (f.day && !days.includes(f.day)) f.day = ""; // that day has been deleted
-    setOptions($("time"), [["", "All days"], ...days.map((d) => [d, dayName(d)])], f.day);
-  } else setOptions($("time"), TIMES.map(([h, label]) => [h, label]), f.hours);
+  const days = [...new Set(items.map((i) => i.day))].sort().reverse();
+  if (isDay(f.time) && !days.includes(f.time)) f.time = DEFAULTS.time; // that day has been deleted
+  setOptions($("time"), [...TIMES, ...days.map((d) => [d, dayName(d)]), ALL], f.time);
   renderTags();
 
   const base = matching();
@@ -110,9 +105,9 @@ function render() {
   $("lastSync").textContent = store.lastSync ? "Tweets last updated " + fmtDate(store.lastSync) : "";
 
   const feed = $("feed");
-  if (!items.length) feed.innerHTML = ARCHIVE ? '<div class="empty">The archive is empty. Tweets and news move here 24 hours after they were posted.</div>'
-    : '<div class="empty">Nothing from the last 24 hours.<br>Click <b>Update tweets</b> to get new tweets. Older ones are in the <a href="/archive">Archive</a>.</div>';
-  else if (!list.length) feed.innerHTML = `<div class="empty">${f.favOnly && !favorites.size ? "You have no favorites yet. Click ☆ next to an account to add one." : "Nothing matches your filters."}</div>`;
+  if (!items.length) feed.innerHTML = '<div class="empty">Nothing saved yet.<br>Click <b>Update tweets</b> to get new tweets.</div>';
+  else if (!list.length) feed.innerHTML = `<div class="empty">${f.favOnly && !favorites.size ? "You have no favorites yet. Click ☆ next to an account to add one."
+    : f.time === "all" ? "Nothing matches your filters." : `Nothing matches your filters in this time (${esc(timeName(f.time))}).<br>Try a longer time.`}</div>`;
   else {
     feed.replaceChildren(...list.slice(0, limit).map((i) => tweetCard(i.t)));
     if (list.length > limit) feed.insertAdjacentHTML("beforeend", `<button class="more" id="more">Show more (${list.length - limit} left)</button>`);

@@ -2,13 +2,6 @@
 const $ = (id) => document.getElementById(id);
 let store = null, limit = 50;
 
-// Two pages share these files: Live has the last 24 hours, Archive has everything older that is still saved.
-const ARCHIVE = location.pathname === "/archive";
-const LIVE_MS = 24 * 3600e3;
-document.title = (ARCHIVE ? "Archive" : "Live") + " · My X Feed";
-$(ARCHIVE ? "navArchive" : "navLive").setAttribute("aria-current", "page");
-if (ARCHIVE) $("timeLabel").textContent = "Day";
-
 function toast(msg, ms = 5000) {
   const t = $("toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), ms);

@@ -1,8 +1,7 @@
 // What happens when you click a button or change a filter.
 const toggle = (list, x) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
 function act(name, key) {
-  if (name === "time") f.hours = Number(key);
-  else if (name === "day") f.day = key;
+  if (name === "time") f.time = key;
   else if (name === "tag") f.tags = toggle(f.tags, key);
   else if (name === "moreTags") { allTags = !allTags; return render(); }
   else if (name === "pick") f.picked = toggle(f.picked, key);
@@ -42,7 +41,7 @@ $("favOnly").onclick = () => act("favOnly");
 $("q").oninput = () => { f.q = $("q").value; limit = 50; render(); };
 $("findSource").oninput = () => { f.find = $("findSource").value; render(); };
 for (const k in CHECKS) $(k).onchange = () => { f[k] = $(k).checked; limit = 50; persist(); render(); };
-$("time").onchange = () => act(ARCHIVE ? "day" : "time", $("time").value);
+$("time").onchange = () => act("time", $("time").value);
 $("minLikes").onchange = () => { f.minLikes = Number($("minLikes").value); limit = 50; persist(); render(); };
 $("sort").onchange = () => { f.sort = $("sort").value; limit = 50; persist(); render(); };
 $("feed").onclick = (e) => { if (e.target.id === "more") { limit += 50; render(); } };

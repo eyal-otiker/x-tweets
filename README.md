@@ -17,9 +17,9 @@ Each update adds up to 100 recent tweets from your Following tab, at most 2 per 
 
 The shortcut **My X Feed** in the Windows Startup folder runs the website in the background when you sign in. To turn it off, open Task Manager → Startup apps → My X Feed → Disable, or delete the shortcut (Win+R, `shell:startup`). Messages are in `data/server.log` and `data/server-error.log`.
 
-## Live and Archive
+## Choosing a time
 
-**Live** (http://127.0.0.1:3000) shows what was posted in the last 24 hours and updates by itself. **Archive** (http://127.0.0.1:3000/archive) shows older items, by day, until they are deleted.
+The page (http://127.0.0.1:3000) shows the last 24 hours at first and updates by itself. Use **Time** to see the last 1, 3 or 12 hours, one day, or **All saved** until items are deleted. The old address http://127.0.0.1:3000/archive opens the page with **All saved**.
 
 ## Tags
 

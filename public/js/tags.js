@@ -15,7 +15,7 @@ function tagsHtml(t) {
 }
 
 function renderTags() {
-  const pool = items.filter((i) => (!f.day || i.day === f.day) && !i.keys.some((k) => hidden.has(k)));
+  const pool = items.filter((i) => inTime(i) && !i.keys.some((k) => hidden.has(k)));
   // A word that is already part of a subject's name would be a duplicate.
   const labels = Object.values(store.tagLabels || {}).map((label) => ({ text: fold(label) }));
   wordTags = hotTopics().filter((w) => !labels.some((l) => hasTopic(l, w))).slice(0, 25).map((w) => "w:" + w);
@@ -28,16 +28,16 @@ function renderTags() {
   $("tags").innerHTML = show.map(button).join("") + (list.length > few ? `<button class="chip" data-act="moreTags" data-key="">${allTags ? "Fewer tags" : "More tags"}</button>` : "");
 }
 
-// Live: words used by the most different accounts. Archive: words in the most tweets and articles,
-// because most of it comes from a few news sites.
+// Up to 24 hours: words used by the most different accounts. Whole days: words in the most tweets and articles,
+// because most older items come from a few news sites.
 const STOP = new Set(("הפכה הפך למי ומה רון הפוליטי פוליטי פוליטית באוקטובר מדיניות הסכמים לשלטון שלטון השלטון יהודית יהודי יהודים באופן אופן פתיחת פתיחה הודעה הודעת המלצה המלצת ברית נשאר נשארו עתיד בפתח פתח מחנה חיים ערוץ נגמר מחוז הארץ פנים ראשי אנשי פעוט משרד מלא מלאה בצע ועד שכל אמת חזר משא קור יו\"ר ח\"כים ח\"כ משפט הכנסת הבריאות הביטחון משפחה החוץ נפץ לבקש ארכה אחריות הרשימה רשימה מדינות שלישית שלישי טוענים מפלגתו מפלגה במסגרת מסגרת הגבלות ביטול חולים סיעתו סיעה מיעוט פרטים המנדט מנדט בנוגע הוציא הפילו הציג אמון רשות ניתן קורא מחיר מקור נכתב מהלך שופט חבל שום להן כוח ששת ככל כלא נער בתי חיות סוכנות הידיעות דיווחים התקבלה הכרעה הצליח להרכיב בימים בבסיס במישור בדרום בצפון ממשלה תקשורת פוליטיקה ביטחון כלכלה חמושים משרתים המס נשים אלימות בית עבר ארגון הודיע הודיעה חברי חבר הקמת רקע בראשות חמישה ארבעה שלושה שישה שבעה שניים עשרות מאות אלפי משותפת המשותפת מקורות לפעול מתווה תפקיד כוחות קיבל קיבלה מפלגת מרכז ליד טען טענה טוען חצי עיר בעקבות האחרונות ניסיון שירות מערכת נהרגו החליט החליטה צפוי צפויה צפויים בכיר בכירים מסרה מסר הגיע הגיעה הגיעו ביחד דובר טרם עלה עולה כלל ידע יודע יודעת עבור לבד לכן נכון הורה לילה הציבור שידור העליונים דרמטית דרמטי מעניין מדהים תמונות עבודה תקווה השבעת יונתן בני אדם אדם נמצא נמצאת נמצאים מספר לדבר דיבר מדבר נראה ברור קשה רבים רבות רבה רב חברה קבוצת נושא מצב המצב זמן הזמן ביותר לאורך בקרב הקרוב הקרובים הקרובה השנים חודש חודשים שבוע שבועות דקות שעה בוקר ערב הערב הבוקר כתב כתבה כתבת פרשן סיפור סיפר סיפרה חשף נחשף נחשפת כולל לצד לרבות בנוסף בעוד בעבר בשנת היחיד היחידה לתת נתן לקחת לקח ללכת לבוא לומר להגיד לראות רואה רואים לדעת להיכנס להגיע להביא להקים לקיים לקבל להעביר ביקש ביקשה קרא קראה פנה פועל פועלים עומד עומדת עומדים הולך הולכת חושב חושבת חושבים מבין מבינים תושבי תושבים מתוך מעל מתחת בלבד לחלוטין מיוחד מיוחדת אתר תוך גבי ידי יחד שאר רוב מרבית אפילו הללו כלומר לכך מכך בכך שכן ולכן לאן היכן מתי וכי האם עצמי כיום ואילו אולם אך ואף תגובה בתגובה לדברי לדבריו לדבריה דברי הכי רוב מאז אביב גוש ראש רגע ישראל ישראלי ישראלית ישראלים מדינה מדינת ממשלת נגד דעה כולם כולנו לקראת חוק של את על לא זה כי גם אם או אבל הוא היא הם הן אני אתה אתם אנחנו יש אין עם כל מה מי איך למה כמו רק עוד כבר היה היתה הייתה היו יהיה תהיה להיות יותר פחות בין אחרי לפני עד אל אז כך כן כדי שלא שלו שלה שלי שלך שלנו שלהם אותו אותה אותם אותי אתכם לו לה לי לך לנו להם בו בה בהם זו זאת אלה אלו הזה הזאת הזו האלה כאן שם פה היום אתמול מחר עכשיו כעת עדיין תמיד אף פעם מאוד ממש הרבה כמה ככה לכל בכל מכל הכל הכול אחד אחת שני שתי שלוש שנים שנה ימים יום שעות השנה השבוע חדש חדשה חדשות ראשון ראשונה לראשונה אחר אחרת אחרים אחרון האחרון האחרונה האחרונים צריך צריכים יכול יכולה יכולים רוצה רוצים אומר אומרת אמר אמרה אומרים איש אנשים האנשים דבר דברים משהו מישהו מול נגד תחת דרך לפי בגלל למרות ללא בלי בתוך מתוך לתוך אחריו אשר כאשר כמעט אולי פשוט בעצם דווקא איזה איזו לאחר במהלך סביב עצמו עצמם עצמה ואז וגם ולא וזה והוא והיא שהוא שהיא שזה שהם שיש שאין שאני מזה בזה לזה מהם ממנו אליו עליו עליה עליהם איתו איתם לעשות עושה עושים לפחות מיליון מיליארד אלף שקל שקלים טוב טובה גדול גדולה הגדול הגדולה חשוב מדי בסוף סוף בפני כלפי לבין ועוד צפו חלק מקום פרסום תודה וכן הנה היי אפשר באמת לגמרי שוב הפך הופך במקום בשביל אצל לעומת כזה כזו כאלה משום " +
   "the and for that with this from you are was not have has his her its they but who what all can will about more than one our out into over been were their there would could just like https http www com co il rt amp").split(" "));
 function hotTopics() {
-  const seen = new Map();
-  const add = (w, i) => { if (!seen.has(w)) seen.set(w, new Set()); seen.get(w).add(ARCHIVE ? i.t.id : i.keys[0]); };
+  const seen = new Map(), long = longTime();
+  const add = (w, i) => { if (!seen.has(w)) seen.set(w, new Set()); seen.get(w).add(long ? i.t.id : i.keys[0]); };
   for (const i of items) {
-    if ((f.day && i.day !== f.day) || i.keys.some((k) => hidden.has(k))) continue;
-    const text = norm(i.news ? i.t._title + " . " + (ARCHIVE ? i.t._summary : "") : i.shown.text).replace(/https?:\S*(\s\S+\.\S+)?|@\w+/g, " . ");
+    if (!inTime(i) || i.keys.some((k) => hidden.has(k))) continue;
+    const text = norm(i.news ? i.t._title + " . " + (long ? i.t._summary : "") : i.shown.text).replace(/https?:\S*(\s\S+\.\S+)?|@\w+/g, " . ");
     // Phrases never cross punctuation, so split on it first.
     for (const part of text.split(/[^\p{L}\p{M}"'\s]+|\s["']|["']\s/u)) {
       const words = part.match(/[\p{L}][\p{L}\p{M}]*(?:["'][\p{L}]+)*/gu) || [];
@@ -63,7 +63,7 @@ function hotTopics() {
     const first = best.get(fold(w));
     if (first) { for (const k of who) seen.get(first).add(k); seen.delete(w); } else best.set(fold(w), w);
   }
-  const min = ARCHIVE ? 3 : 5;
+  const min = long ? 3 : 5;
   for (const [w, who] of seen) if (who.size < min) seen.delete(w);
   // When a word appears mostly inside one phrase, keep only the phrase.
   for (const [w, who] of [...seen]) {

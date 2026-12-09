@@ -2,7 +2,7 @@
 (async () => {
   const s = await status();
   await load();
-  loadNews().then(() => { known = new Set(everything.map((i) => i.t.id)); });
+  loadNews().then(() => { known = new Set(items.map((i) => i.t.id)); });
   if (s.signedIn && new URLSearchParams(location.search).has("synced")) {
     history.replaceState(null, "", "/"); doSync();
   }
@@ -12,7 +12,7 @@
       await status();
       await load();
       await loadNews();
-      render(); // moves items that just passed 24 hours
+      render(); // so the time filter moves on with the clock
     } catch { /* server stopped; try again next minute */ }
   }, 60 * 1000);
 })();

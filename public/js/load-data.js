@@ -38,11 +38,10 @@ async function loadNews() {
 async function status() {
   const s = await (await fetch("/api/status")).json();
   $("loginBtn").hidden = s.signedIn || !s.configured;
-  $("claudeBtn").hidden = s.signedIn || ARCHIVE;
+  $("claudeBtn").hidden = s.signedIn;
   $("logoutBtn").hidden = !s.signedIn;
-  $("syncBtn").hidden = !s.signedIn || ARCHIVE;
-  $("intro").textContent = ARCHIVE ? `Posted more than 24 hours ago. Everything is deleted ${s.retentionDays} days after it was saved.`
-    : "Posted in the last 24 hours. New items appear by themselves, and older ones move to the Archive.";
+  $("syncBtn").hidden = !s.signedIn;
+  $("intro").textContent = `New items appear by themselves. Choose a longer time to see older ones; everything is deleted ${s.retentionDays} days after it was saved.`;
   $("me").textContent = s.me ? `@${s.me.username}` : "";
   $("retention").textContent = `Tweets and news are deleted ${s.retentionDays} days after they are saved`;
   $("autoSync").textContent = !s.signedIn ? 'To get new tweets, click Update tweets' : s.lastError ? "Last update failed: " + s.lastError
