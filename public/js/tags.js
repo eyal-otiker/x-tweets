@@ -1,11 +1,11 @@
-// Tags: subjects from the server, and words people are using now or that you added.
+// Tags: subjects from the server, and words people are using now.
 // Tags say what an item is about; clicking one filters by it. There are two kinds, shown and used
-// the same way: subjects ("economy") and words people are using now or that you added ("w:" + word).
+// the same way: subjects ("economy") and words people are using now ("w:" + word).
 const isWord = (x) => x.startsWith("w:");
 const tagName = (x) => (isWord(x) ? x.slice(2) : store.tagLabels?.[x] || x);
 const hasTag = (i, x) => (isWord(x) ? hasTopic(i, x.slice(2)) : i.tags.includes(x));
 let byShown = new Map(); // tweet or article id -> its item
-let wordTags = []; // words in use on this page, most used first, after your own
+let wordTags = []; // words in use on this page, most used first
 function tagsHtml(t) {
   const i = byShown.get(t.id);
   if (!i) return "";
@@ -18,18 +18,14 @@ function renderTags() {
   const pool = items.filter((i) => (!f.day || i.day === f.day) && !i.keys.some((k) => hidden.has(k)));
   // A word that is already part of a subject's name would be a duplicate.
   const labels = Object.values(store.tagLabels || {}).map((label) => ({ text: fold(label) }));
-  const hot = hotTopics().filter((w) => !myTopics.includes(w) && !labels.some((l) => hasTopic(l, w))).slice(0, 25);
-  wordTags = [...myTopics, ...hot].map((w) => "w:" + w);
+  wordTags = hotTopics().filter((w) => !labels.some((l) => hasTopic(l, w))).slice(0, 25).map((w) => "w:" + w);
   const n = new Map();
   for (const x of new Set([...Object.keys(store.tagLabels || {}), ...wordTags, ...f.tags])) n.set(x, pool.filter((i) => hasTag(i, x)).length);
-  const mine = new Set(myTopics.map((w) => "w:" + w));
-  const list = [...n.keys()].filter((x) => !mine.has(x) && (n.get(x) || f.tags.includes(x)))
+  const list = [...n.keys()].filter((x) => n.get(x) || f.tags.includes(x))
     .sort((a, b) => (a === "other") - (b === "other") || n.get(b) - n.get(a));
   const few = 8, show = allTags ? list : list.filter((x, k) => k < few || f.tags.includes(x));
   const button = (x) => `<button class="chip" data-act="tag" data-key="${esc(x)}" aria-pressed="${f.tags.includes(x)}"><bdi>${esc(tagName(x))}</bdi> <small>${n.get(x)}</small></button>`;
-  $("tags").innerHTML = [...mine].map((x) => `<span class="mine">${button(x)}<button class="chip" data-act="delTag" data-key="${esc(x)}" aria-label="Delete tag ${esc(tagName(x))}" title="Delete this tag">✕</button></span>`).join("") +
-    show.map(button).join("") + (list.length > few ? `<button class="chip" data-act="moreTags" data-key="">${allTags ? "Fewer tags" : "More tags"}</button>` : "");
-  $("addTopic").hidden = !allTags && list.length > few;
+  $("tags").innerHTML = show.map(button).join("") + (list.length > few ? `<button class="chip" data-act="moreTags" data-key="">${allTags ? "Fewer tags" : "More tags"}</button>` : "");
 }
 
 // Live: words used by the most different accounts. Archive: words in the most tweets and articles,

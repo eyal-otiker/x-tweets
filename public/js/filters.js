@@ -2,10 +2,19 @@
 const FILTERS = ARCHIVE ? "filters-archive" : "filters";
 const DEFAULTS = { q: "", hours: 0, day: "", tags: [], minLikes: 0, sort: "mix", hideRts: false, onlyMedia: false, hideReplies: false, onlyFollowers: false, favOnly: false, picked: [] };
 const saved = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+// Tags you added yourself are no longer supported: forget them, also as chosen filters on both pages.
+const oldTopics = saved("myTopics", []).map((w) => "w:" + w);
+if (oldTopics.length) {
+  for (const key of ["filters", "filters-archive"]) {
+    const s = saved(key, null);
+    if (s?.tags) localStorage.setItem(key, JSON.stringify({ ...s, tags: s.tags.filter((x) => !oldTopics.includes(x)) }));
+  }
+}
+localStorage.removeItem("myTopics");
 let f = { ...DEFAULTS, ...saved(FILTERS, {}), q: "", find: "" };
 if (f.topics) { f.tags = [...f.tags, ...f.topics.map((w) => "w:" + w)]; delete f.topics; } // from the older, separate list
 let favorites = new Set(saved("favorites", []));
-let myTopics = saved("myTopics", []), allTags = false;
+let allTags = false;
 let hidden = new Set(saved("hidden", []));
 const TIMES = [[0, "24 hours"], [12, "12 hours"], [3, "3 hours"], [1, "1 hour"]];
 if (ARCHIVE || !TIMES.some(([h]) => h === f.hours)) f.hours = 0;

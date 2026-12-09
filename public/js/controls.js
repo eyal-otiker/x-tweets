@@ -5,7 +5,6 @@ function act(name, key) {
   else if (name === "day") f.day = key;
   else if (name === "tag") f.tags = toggle(f.tags, key);
   else if (name === "moreTags") { allTags = !allTags; return render(); }
-  else if (name === "delTag") { myTopics = myTopics.filter((w) => "w:" + w !== key); f.tags = f.tags.filter((x) => x !== key); localStorage.setItem("myTopics", JSON.stringify(myTopics)); }
   else if (name === "pick") f.picked = toggle(f.picked, key);
   else if (name === "favOnly") f.favOnly = !f.favOnly;
   else if (name === "fav") { favorites.has(key) ? favorites.delete(key) : favorites.add(key); hidden.delete(key); }
@@ -35,19 +34,10 @@ document.addEventListener("click", (e) => {
 });
 // Favorites and hidden accounts are shared by both pages, also when both are open.
 addEventListener("storage", (e) => {
-  if (!["favorites", "hidden", "myTopics"].includes(e.key)) return;
-  myTopics = saved("myTopics", []);
+  if (!["favorites", "hidden"].includes(e.key)) return;
   favorites = new Set(saved("favorites", [])); hidden = new Set(saved("hidden", []));
   render();
 });
-$("addTopic").onsubmit = (e) => {
-  e.preventDefault();
-  const w = $("newTopic").value.trim().replace(/\s+/g, " ");
-  if (!w) return;
-  if (!myTopics.includes(w)) { myTopics.push(w); localStorage.setItem("myTopics", JSON.stringify(myTopics)); }
-  $("newTopic").value = "";
-  if (!f.tags.includes("w:" + w)) act("tag", "w:" + w); else render();
-};
 $("favOnly").onclick = () => act("favOnly");
 $("q").oninput = () => { f.q = $("q").value; limit = 50; render(); };
 $("findSource").oninput = () => { f.find = $("findSource").value; render(); };
