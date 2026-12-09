@@ -56,29 +56,29 @@
     </details>
     <details class="panel">
       <summary>Accounts and news sites</summary>
-      <div class="chips" style="margin:12px 0 8px"><button class="chip" id="favOnly" aria-pressed="false">★ Favorites only</button></div>
+      <div class="chips fav-row"><button class="chip" id="favOnly" aria-pressed="false">★ Favorites only</button></div>
       <input type="search" id="findSource" placeholder="Find an account…" aria-label="Find an account">
       <div class="authors" id="authors"></div>
     </details>
     <details class="panel">
       <summary>Overview</summary>
-      <div class="stats" style="margin-top:12px">
+      <div class="stats">
         <div class="stat"><b id="sTotal">0</b><span>tweets</span></div>
         <div class="stat"><b id="sNews">0</b><span>news articles</span></div>
         <div class="stat"><b id="sShown">0</b><span>showing now</span></div>
         <div class="stat"><b id="sAuthors">0</b><span>accounts and sites</span></div>
         <div class="stat"><b id="sFollowers">0</b><span>followers</span></div>
       </div>
-      <p class="me" id="lastSync" style="margin:10px 0 0"></p>
-      <p class="me" id="autoSync" style="margin:4px 0 0"></p>
-      <p class="me" id="newsInfo" style="margin:4px 0 0"></p>
-      <p class="me" id="retention" style="margin:4px 0 0"></p>
+      <p class="me info" id="lastSync"></p>
+      <p class="me info" id="autoSync"></p>
+      <p class="me info" id="newsInfo"></p>
+      <p class="me info" id="retention"></p>
     </details>
   </aside>
 
-  <div style="min-width:0">
+  <div class="feed-column">
     <p class="intro" id="intro"></p>
-    <div class="active" id="active" style="margin-bottom:12px"></div>
+    <div class="active" id="active"></div>
     <section class="feed" id="feed"></section>
   </div>
 </main>
@@ -89,7 +89,7 @@
 <template id="tweetTpl">
   <article class="tweet">
     <img class="av" data-part="photo" loading="lazy" alt=""><span class="av ph" data-part="initial" aria-hidden="true"></span>
-    <div style="min-width:0">
+    <div class="card-body">
       <div class="rt" data-part="repost">🔁 <span data-part="reposter"></span> reposted</div>
       <div class="head">
         <span class="name" data-part="name"></span>
@@ -122,7 +122,7 @@
 <template id="newsTpl">
   <article class="tweet">
     <img class="av" data-part="photo" loading="lazy" alt=""><span class="av ph" data-part="initial" aria-hidden="true"></span>
-    <div style="min-width:0">
+    <div class="card-body">
       <div class="head">
         <span class="name" data-part="name"></span>
         <span class="badge">news</span>
