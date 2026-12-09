@@ -8,7 +8,7 @@ First time on a new computer: install MongoDB Community Server, then run `npm in
 
 ## Free: update with Claude
 
-1. Run `node server.js` and open http://127.0.0.1:3000.
+1. Run `node start-website.js` and open http://127.0.0.1:3000.
 2. With Chrome open and signed in to X, click **Update tweets** on the website. It opens Claude Code in a new window and starts the update; approve its requests there. Or open Claude Code in this folder yourself and type **update my tweets**.
 
 Each update adds up to 100 recent tweets from your Following tab, at most 2 per account. Accounts that have not posted recently will not appear. No X API key is needed, so skip the steps below.
@@ -53,11 +53,11 @@ Copy `config.example.json` to `config.json` and paste your Client ID (and secret
 ## 3. Run
 
 ```
-node server.js
+node start-website.js
 ```
 
 Open http://127.0.0.1:3000, click **Sign in with X**, approve, and the site downloads your feed.
-New tweets are added automatically every hour while `node server.js` is running and the computer is awake. Click **Get new tweets** to update sooner. Everything is saved in MongoDB.
+New tweets are added automatically every hour while `node start-website.js` is running and the computer is awake. Click **Get new tweets** to update sooner. Everything is saved in MongoDB.
 
 ## Notes
 

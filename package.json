@@ -4,7 +4,7 @@
   "private": true,
   "description": "Local website to browse tweets from people you follow on X",
   "scripts": {
-    "start": "node server.js"
+    "start": "node start-website.js"
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1",

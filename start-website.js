@@ -1,4 +1,4 @@
-// The website: run "node server.js" and open http://127.0.0.1:3000 (Node 20+).
+// The website: run "node start-website.js" and open http://127.0.0.1:3000 (Node 20+).
 //   src/config.js         settings
 //   src/db.js             MongoDB storage
 //   src/news.js           news articles
