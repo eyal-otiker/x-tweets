@@ -461,8 +461,7 @@ function renderSources(base) {
   const group = (title, xs) => (xs.length ? `<h3>${title} (${xs.length})</h3>` + xs.map(row).join("") : "");
   const open = list.filter((x) => !hidden.has(x.key));
   const box = $("authors"), top = box.scrollTop;
-  box.innerHTML = group("Favorites", open.filter((x) => favorites.has(x.key))) + group("Accounts", open.filter((x) => !x.news && !favorites.has(x.key))) +
-    group("News sites", open.filter((x) => x.news && !favorites.has(x.key))) + group("Hidden", list.filter((x) => hidden.has(x.key))) || '<span class="me">No accounts found</span>';
+  box.innerHTML = group("Favorites", open.filter((x) => favorites.has(x.key))) + group("Accounts", open.filter((x) => !favorites.has(x.key))) + group("Hidden", list.filter((x) => hidden.has(x.key))) || '<span class="me">No accounts found</span>';
   box.scrollTop = top;
 }
 
