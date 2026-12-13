@@ -31,8 +31,10 @@ async function main() {
     const authorId = idByHandle.get(handle.toLowerCase()) || `web:${handle.toLowerCase()}`;
     idByHandle.set(handle.toLowerCase(), authorId);
     store.users[authorId] = { ...store.users[authorId], id: authorId, name, username: handle };
+    // A text ending in "…" was cut; keep the whole text if an earlier update got it.
+    const fuller = text.endsWith("…") && old?.text?.length > text.length && old.text.startsWith(text.slice(0, -1));
     store.tweets[id] = {
-      _savedAt: old?._savedAt, _tags: old?._tags, id, author_id: authorId, created_at: createdAt, text: text.length >= 279 ? text + "…" : text,
+      _savedAt: old?._savedAt, _tags: old?._tags, id, author_id: authorId, created_at: createdAt, text: fuller ? old.text : text,
       public_metrics: { reply_count: replies, retweet_count: reposts, like_count: likes, impression_count: views },
       _home: true, _web: true, _hasMedia: !!media, _repostedBy: repostedBy || undefined,
       _picture: picture?.replace(/#v$/, "") || undefined, _video: picture?.endsWith("#v") || undefined,
