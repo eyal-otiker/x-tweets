@@ -31,6 +31,7 @@ function buildItems() {
       saved: t._savedAt || 0, words: storyWords(shown._title ? shown._title + " " + shown._summary : shown.note_tweet?.text || shown.text) };
   });
   byShown = new Map(items.map((i) => [i.shown.id, i]));
+  weighStoryWords(items);
   fresh.clear();
   for (const i of items) if (i.saved > seenUntil) fresh.add(i.t.id);
   // Someone first seen only as a reposter may now have a username: carry the choices over.
