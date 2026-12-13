@@ -35,7 +35,6 @@ function richText(t) {
 
 const user = (id) => store.users[id] || { name: "Unknown", username: "i", profile_image_url: "" };
 const refOf = (t, type) => t.referenced_tweets?.find((r) => r.type === type);
-const isRt = (t) => !!refOf(t, "retweeted") || !!t._repostedBy;
 const shownOf = (t) => store.tweets[refOf(t, "retweeted")?.id] || t;
 const isReply = (t) => !!refOf(t, "replied_to");
 

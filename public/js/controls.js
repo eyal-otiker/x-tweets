@@ -14,7 +14,6 @@ const actions = {
   fav: (key) => { favorites.has(key) ? favorites.delete(key) : favorites.add(key); hidden.delete(key); },
   hide: (key) => { hidden.has(key) ? hidden.delete(key) : hidden.add(key); favorites.delete(key); f.picked = f.picked.filter((k) => k !== key); },
   "clear-q": () => { f.q = ""; $("q").value = ""; },
-  "clear-check": (key) => { f[key] = false; },
   clear: () => { f = { ...DEFAULTS, sort: f.sort, find: f.find }; $("q").value = ""; },
 };
 function act(name, key) {
@@ -49,7 +48,6 @@ addEventListener("storage", (e) => {
 $("favOnly").onclick = () => act("favOnly");
 $("q").oninput = () => { f.q = $("q").value; limit = 50; render(); };
 $("findSource").oninput = () => { f.find = $("findSource").value; render(); };
-for (const k in CHECKS) $(k).onchange = () => { f[k] = $(k).checked; limit = 50; persist(); render(); };
 $("time").onchange = () => act("time", $("time").value);
 $("sort").onchange = () => { f.sort = $("sort").value; limit = 50; persist(); render(); };
 $("feed").onclick = (e) => { if (e.target.id === "more") { limit += 50; render(); } };

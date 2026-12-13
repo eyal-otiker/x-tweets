@@ -1,7 +1,7 @@
 // ---------- filters (remembered in this browser) ----------
 const FILTERS = "filters";
 // time: hours back ("1", "3", "12", "24"), one day ("2026-12-08"), or "all" for everything still saved.
-const DEFAULTS = { q: "", time: "24", tags: [], sort: "mix", hideRts: false, onlyMedia: false, hideReplies: false, onlyFollowers: false, favOnly: false, newOnly: false, picked: [] };
+const DEFAULTS = { q: "", time: "24", tags: [], sort: "mix", favOnly: false, newOnly: false, picked: [] };
 const saved = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
 let f = { ...DEFAULTS, ...saved(FILTERS, {}), q: "", find: "", newOnly: false };
 // Tags you added yourself are no longer supported: forget them, also as chosen filters.
@@ -26,6 +26,8 @@ if (!isDay(f.time) && ![...TIMES, ALL].some(([t]) => t === f.time)) f.time = DEF
 // Ordering and filtering by likes, replies and views were removed: those numbers are updated only
 // for the tweets collected in the latest update, so older tweets had old numbers.
 delete f.minLikes;
+// So were the "More filters" (reposts, replies, photos/videos, people who follow me).
+for (const k of ["hideRts", "onlyMedia", "hideReplies", "onlyFollowers"]) delete f[k];
 if (!["mix", "new", "old"].includes(f.sort)) f.sort = DEFAULTS.sort;
 
 function inTime(i) {
@@ -38,7 +40,6 @@ const longTime = () => f.time === "all" || isDay(f.time);
 const timeName = (time) => (isDay(time) ? dayName(time) : [...TIMES, ALL].find(([t]) => t === time)[1]);
 const dayOf = (ms) => { const d = new Date(ms); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-"); };
 const dayName = (day) => new Date(day + "T12:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
-const CHECKS = { hideRts: "No reposts", onlyMedia: "With photos/videos", hideReplies: "No replies", onlyFollowers: "Follows me" };
 
 function persist() {
   localStorage.setItem(FILTERS, JSON.stringify({ ...f, q: "", newOnly: false }));

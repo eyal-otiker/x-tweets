@@ -4,10 +4,7 @@ function matching() {
   const words = fold(f.q).split(/\s+/).filter(Boolean);
   return items.filter((i) =>
     (f.newOnly ? fresh.has(i.t.id) : inTime(i)) && words.every((w) => i.text.includes(w)) &&
-    (!f.tags.length || f.tags.some((x) => hasTag(i, x))) &&
-    (!f.hideRts || !isRt(i.t)) && (!f.hideReplies || !isReply(i.shown)) &&
-    (!f.onlyMedia || i.shown._hasMedia || i.shown.attachments?.media_keys?.length) &&
-    (!f.onlyFollowers || followerSet.has(i.t.author_id)));
+    (!f.tags.length || f.tags.some((x) => hasTag(i, x))));
 }
 
 function ordered(list) {
@@ -59,7 +56,6 @@ function renderActive() {
   if (f.q.trim()) c.push(["clear-q", "", "Search: " + f.q.trim()]);
   if (f.time !== DEFAULTS.time && !f.newOnly) c.push(["time", DEFAULTS.time, timeName(f.time)]);
   for (const x of f.tags) c.push(["tag", x, tagName(x)]);
-  for (const k in CHECKS) if (f[k]) c.push(["clear-check", k, CHECKS[k]]);
   if (f.favOnly) c.push(["favOnly", "", "Favorites"]);
   for (const k of f.picked) c.push(["pick", k, sources.get(k)?.user.name || k.replace(/^name:/, "")]);
   // New items since your last visit: a button that shows only them, and one that marks them seen.
@@ -106,15 +102,7 @@ function render() {
   if (!store) return;
   const focus = document.activeElement?.dataset?.act && { ...document.activeElement.dataset, box: document.activeElement.closest("[id]:not(button)")?.id };
 
-
-  // These two need data that only the X API provides.
-  $("followersRow").hidden = !store.followerIds.length;
-  $("repliesRow").hidden = !items.some((i) => isReply(i.shown));
-  if ($("followersRow").hidden) f.onlyFollowers = false;
-  if ($("repliesRow").hidden) f.hideReplies = false;
-
   if (document.activeElement !== $("q")) $("q").value = f.q;
-  for (const k in CHECKS) $(k).checked = f[k];
   $("sort").value = f.sort;
   $("favOnly").setAttribute("aria-pressed", f.favOnly);
   const days = [...new Set(items.map((i) => i.day))].sort().reverse();

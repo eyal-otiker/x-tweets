@@ -27,7 +27,6 @@ aside { max-height: calc(100vh - 88px); overflow: auto; scrollbar-width: thin; s
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .pair select { padding: 8px 4px; font-size: 14px; }
 input[type=search], input[type=text], select { width: 100%; font: inherit; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
-label.row { display: flex; gap: 8px; align-items: center; margin: 6px 0; cursor: pointer; }
 .stats { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .stat b { display: block; font-size: 20px; }
 .stat span { color: var(--muted); font-size: 12px; }
