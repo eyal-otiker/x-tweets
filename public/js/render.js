@@ -77,9 +77,11 @@ function renderActive() {
 // One post, or the first post of a story with a button that opens the others under it.
 function storyCard({ lead, all }) {
   const card = tweetCard(lead.t);
+  card.dataset.story = lead.t.id;
   if (all.length === 1) return card;
   const box = document.createElement("div"), id = lead.t.id, open = openStories.has(id), more = all.length - 1;
   box.className = "story";
+  box.dataset.story = id;
   box.append(card);
   const label = open ? "Hide the other posts" : `+${more} more ${more === 1 ? "post" : "posts"} on this story`;
   box.insertAdjacentHTML("beforeend", `<button class="story-toggle" data-act="story" data-key="${esc(id)}" aria-expanded="${open}">${label}</button>`);
@@ -90,6 +92,17 @@ function storyCard({ lead, all }) {
     box.append(rest);
   }
   return box;
+}
+
+// Puts the cards in the feed. A playing video would start over if its card were drawn again,
+// so while it is still in the list, that card stays as it is and the others go around it.
+function fillFeed(feed, cards) {
+  const playing = feed.querySelector(".player")?.closest("#feed > [data-story]");
+  const at = playing ? cards.findIndex((c) => c.dataset.story === playing.dataset.story) : -1;
+  if (at < 0) return feed.replaceChildren(...cards);
+  for (const c of [...feed.children]) if (c !== playing) c.remove();
+  playing.before(...cards.slice(0, at));
+  playing.after(...cards.slice(at + 1));
 }
 
 function render() {
@@ -134,7 +147,7 @@ function render() {
     : f.time === "all" ? "Nothing matches your filters." : `Nothing matches your filters in this time (${esc(timeName(f.time))}).<br>Try a longer time.`}</div>`;
   else {
     const stories = groupStories(list);
-    feed.replaceChildren(...stories.slice(0, limit).map(storyCard));
+    fillFeed(feed, stories.slice(0, limit).map(storyCard));
     if (stories.length > limit) feed.insertAdjacentHTML("beforeend", `<button class="more" id="more">Show more (${stories.length - limit} left)</button>`);
   }
 

@@ -46,11 +46,51 @@ function fillMedia(box, t) {
     const [link] = fromTemplate("mediaTpl");
     link.href = `https://x.com/i/status/${t.id}`;
     link.classList.toggle("video", !!m.video);
+    if (m.video) link.onclick = (e) => { e.preventDefault(); playVideo(box, t.id, link.href); };
     link.firstElementChild.src = m.src;
     link.firstElementChild.alt = m.alt;
     box.append(link);
   }
   return true;
+}
+
+// X does not give the video file itself, so a video plays in X's own embedded tweet, in place of
+// its picture. X's script is loaded only when you first play a video.
+let xWidgets = null;
+function loadXWidgets() {
+  xWidgets ??= new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://platform.twitter.com/widgets.js";
+    s.onload = () => window.twttr.ready(resolve);
+    s.onerror = () => { xWidgets = null; reject(new Error("X's player could not be loaded")); };
+    document.head.append(s);
+  });
+  return xWidgets;
+}
+// X's embedded tweet shows the name and text again, so while it is open the card hides its own
+// copy (the class "playing" in style.css). "Close video" brings the card back as it was.
+async function playVideo(box, id, url) {
+  const card = box.closest(".tweet");
+  const player = document.createElement("div");
+  player.className = "player";
+  player.innerHTML = '<span class="player-msg">Loading the video…</span>';
+  const close = document.createElement("button");
+  close.className = "player-close";
+  close.textContent = "✕ Close video";
+  close.onclick = () => { player.replaceWith(box); card.classList.remove("playing"); };
+  box.replaceWith(player);
+  try {
+    await loadXWidgets();
+    const theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    // dnt: asks X not to use this for personalizing ads.
+    const embed = await twttr.widgets.createTweet(id, player, { theme, conversation: "none", dnt: true, align: "center" });
+    if (!embed) throw new Error("X did not show this tweet");
+    player.querySelector(".player-msg").remove();
+    card.classList.add("playing");
+  } catch (e) {
+    player.querySelector(".player-msg").innerHTML = `${esc(e.message)}. <a href="${esc(url)}" target="_blank" rel="noopener">Watch it on X ↗</a>`;
+  }
+  player.append(close);
 }
 
 // The tags come from tags.js, as HTML.

@@ -94,3 +94,11 @@ label.row { display: flex; gap: 8px; align-items: center; margin: 6px 0; cursor:
 /* A video is shown by its still picture, with a play sign over it. */
 .media a { position: relative; display: block; }
 .media a.video::after { content: "▶"; position: absolute; inset: 0; margin: auto; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: rgb(0 0 0 / .6); color: #fff; font-size: 20px; }
+/* A video playing in X's embedded tweet, in place of its picture. */
+.player { margin-bottom: 8px; min-height: 60px; color: var(--muted); font-size: 14px; }
+.player a { color: var(--accent); }
+.player .twitter-tweet { margin: 0 auto !important; }
+/* While the video plays, X's embedded tweet already shows the photo, name, text and quote. */
+.tweet.playing { grid-template-columns: 1fr; }
+.tweet.playing > .av, .tweet.playing .head, .tweet.playing .card-body > .text, .tweet.playing .quote, .tweet.playing [data-part=mediaLink] { display: none; }
+.player-close { display: block; margin: 6px auto 0; font-size: 13px; padding: 4px 12px; }
