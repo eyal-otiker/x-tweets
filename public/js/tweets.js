@@ -1,17 +1,35 @@
 // How one tweet or news article looks. The markup is in the <template> elements of index.html;
 // this file only fills them in.
 
-// Turn tweet text + entities into safe HTML with links.
+const link = (href, label) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(label)}</a>`;
+
+// Web addresses written in the text, as links. Tweets collected before links were saved whole
+// have "https:// " with a space; that is joined again.
+function linkAddresses(text) {
+  text = text.replace(/(https?:\/\/) (?=[\w-]+\.)/g, "$1");
+  let html = "", last = 0;
+  for (const m of text.matchAll(/https?:\/\/[^\s"'<>…]+/g)) {
+    const url = m[0].replace(/[.,;:!?)\]״]+$/, ""); // punctuation after the address
+    const label = url.replace(/^https?:\/\/(www\.)?/, "");
+    html += esc(text.slice(last, m.index)) + link(url, label.length > 45 ? label.slice(0, 44) + "…" : label);
+    last = m.index + url.length;
+  }
+  return html + esc(text.slice(last));
+}
+
+// Turn tweet text + entities into safe HTML with links. Tweets from the X API list their links
+// (entities); tweets collected from the browser have the addresses in the text.
 function richText(t) {
-  let text = t.note_tweet?.text || t.text || "";
+  const text = t.note_tweet?.text || t.text || "";
   const urls = t.entities?.urls || [];
-  let html = esc(text);
+  let html = urls.length ? esc(text) : linkAddresses(text);
   for (const u of urls) {
     const isMedia = u.media_key || /\/(photo|video)\/\d$/.test(u.expanded_url || "");
-    html = html.split(esc(u.url)).join(isMedia ? "" : `<a href="${esc(u.expanded_url)}" target="_blank" rel="noopener">${esc(u.display_url)}</a>`);
+    html = html.split(esc(u.url)).join(isMedia ? "" : link(u.expanded_url, u.display_url));
   }
   html = html.replace(/(^|\s)@(\w{1,15})/g, '$1<a href="https://x.com/$2" target="_blank" rel="noopener">@$2</a>');
-  html = html.replace(/(^|\s)#(\w+)/g, '$1<a href="https://x.com/hashtag/$2" target="_blank" rel="noopener">#$2</a>');
+  // \p{L}: hashtags in Hebrew too.
+  html = html.replace(/(^|\s)#([\p{L}\p{N}_]+)/gu, '$1<a href="https://x.com/hashtag/$2" target="_blank" rel="noopener">#$2</a>');
   return html.trim();
 }
 

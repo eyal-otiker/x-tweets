@@ -18,6 +18,18 @@ const expand = async () => {
   buttons.forEach((b) => b.click());
   if (buttons.length) await new Promise((r) => setTimeout(r, 800));
 };
+// The tweet's text. X shows a link in pieces ("https://" and the end are hidden), so each link
+// is written back as its whole address.
+const textOf = (a) => {
+  const el = a.querySelector('[data-testid="tweetText"]');
+  if (!el) return '';
+  let text = el.innerText.replace(/\s+/g, ' ');
+  for (const link of el.querySelectorAll('a')) {
+    const url = link.textContent.replace(/…$/, '');
+    if (/^https?:\/\/\S+$/.test(url)) text = text.replace(link.innerText.replace(/\s+/g, ' '), ' ' + url + ' ');
+  }
+  return text.replace(/\s+/g, ' ').trim();
+};
 const grab = () => document.querySelectorAll('article[data-testid="tweet"]').forEach((a) => {
   const t = a.querySelector('time');
   const m = (t?.closest('a')?.getAttribute('href') || '').match(/^\/(\w+)\/status\/(\d+)/);
@@ -38,7 +50,7 @@ const grab = () => document.querySelectorAll('article[data-testid="tweet"]').for
     t.getAttribute('datetime').slice(0, 19) + 'Z',
     (a.querySelector('[data-testid="socialContext"]')?.innerText || '').replace(/ reposted$/, ''),
     // "…" marks a tweet whose rest did not open, or that is longer than 2000 characters.
-    (a.querySelector('[data-testid="tweetText"]')?.innerText || '').replace(/\s+/g, ' ').slice(0, 2000) + (a.querySelector(SHOW_MORE) ? '…' : ''),
+    textOf(a).slice(0, 2000) + (a.querySelector(SHOW_MORE) ? '…' : ''),
     n('repl'), n('repost'), n('like'), n('view'),
     mediaOf(a)]));
 });
