@@ -119,7 +119,6 @@ function tweetCard(t) {
   const u = user(shown.author_id);
   const q = refOf(shown, "quoted");
   const quoted = q && store.tweets[q.id];
-  const m = shown.public_metrics || {};
 
   fillAvatar(part, u);
   const reposter = shown._repostedBy || rtBy?.name;
@@ -143,10 +142,6 @@ function tweetCard(t) {
   }
 
   fillTags(part("tags"), shown);
-  part("replies").textContent = fmtNum(m.reply_count);
-  part("reposts").textContent = fmtNum(m.retweet_count);
-  part("likes").textContent = fmtNum(m.like_count);
-  if (keepIf(part("viewsBox"), m.impression_count)) part("views").textContent = fmtNum(m.impression_count);
   part("link").href = `https://x.com/${u.username}/status/${shown.id}`;
   return card;
 }

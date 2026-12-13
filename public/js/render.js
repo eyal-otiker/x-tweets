@@ -5,7 +5,6 @@ function matching() {
   return items.filter((i) =>
     (f.newOnly ? fresh.has(i.t.id) : inTime(i)) && words.every((w) => i.text.includes(w)) &&
     (!f.tags.length || f.tags.some((x) => hasTag(i, x))) &&
-    (!f.minLikes || i.likes >= f.minLikes) &&
     (!f.hideRts || !isRt(i.t)) && (!f.hideReplies || !isReply(i.shown)) &&
     (!f.onlyMedia || i.shown._hasMedia || i.shown.attachments?.media_keys?.length) &&
     (!f.onlyFollowers || followerSet.has(i.t.author_id)));
@@ -14,7 +13,6 @@ function matching() {
 function ordered(list) {
   const newest = (a, b) => b.time - a.time;
   if (f.sort === "old") return list.sort((a, b) => a.time - b.time);
-  if (f.sort in { likes: 1, replies: 1, views: 1 }) return list.sort((a, b) => b[f.sort] - a[f.sort] || newest(a, b));
   list.sort(newest);
   if (f.sort !== "mix") return list;
   // Balanced mix: one news article after every three tweets, each newest first.
@@ -61,7 +59,6 @@ function renderActive() {
   if (f.q.trim()) c.push(["clear-q", "", "Search: " + f.q.trim()]);
   if (f.time !== DEFAULTS.time && !f.newOnly) c.push(["time", DEFAULTS.time, timeName(f.time)]);
   for (const x of f.tags) c.push(["tag", x, tagName(x)]);
-  if (f.minLikes) c.push(["clear-likes", "", f.minLikes + "+ likes"]);
   for (const k in CHECKS) if (f[k]) c.push(["clear-check", k, CHECKS[k]]);
   if (f.favOnly) c.push(["favOnly", "", "Favorites"]);
   for (const k of f.picked) c.push(["pick", k, sources.get(k)?.user.name || k.replace(/^name:/, "")]);
@@ -118,7 +115,6 @@ function render() {
 
   if (document.activeElement !== $("q")) $("q").value = f.q;
   for (const k in CHECKS) $(k).checked = f[k];
-  $("minLikes").value = f.minLikes;
   $("sort").value = f.sort;
   $("favOnly").setAttribute("aria-pressed", f.favOnly);
   const days = [...new Set(items.map((i) => i.day))].sort().reverse();

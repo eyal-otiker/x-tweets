@@ -25,9 +25,7 @@ function buildItems() {
     if (shown !== t) keys.add(add(user(t.author_id), false));
     const by = (shown._repostedBy || "").trim();
     if (by) keys.add(add(byName.get(by) || { name: by }, false));
-    const m = shown.public_metrics || {};
     return { t, shown, keys: [...keys], tags: shown.tags || [], news: !!t._news, time: Date.parse(shown.created_at), day: dayOf(Date.parse(shown.created_at)), text: fold((shown.note_tweet?.text || shown.text) + " " + u.name + " " + u.username),
-      likes: m.like_count || 0, replies: m.reply_count || 0, views: m.impression_count || 0,
       saved: t._savedAt || 0, words: storyWords(shown._title ? shown._title + " " + shown._summary : shown.note_tweet?.text || shown.text) };
   });
   byShown = new Map(items.map((i) => [i.shown.id, i]));

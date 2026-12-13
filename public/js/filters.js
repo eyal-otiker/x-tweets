@@ -1,7 +1,7 @@
 // ---------- filters (remembered in this browser) ----------
 const FILTERS = "filters";
 // time: hours back ("1", "3", "12", "24"), one day ("2026-12-08"), or "all" for everything still saved.
-const DEFAULTS = { q: "", time: "24", tags: [], minLikes: 0, sort: "mix", hideRts: false, onlyMedia: false, hideReplies: false, onlyFollowers: false, favOnly: false, newOnly: false, picked: [] };
+const DEFAULTS = { q: "", time: "24", tags: [], sort: "mix", hideRts: false, onlyMedia: false, hideReplies: false, onlyFollowers: false, favOnly: false, newOnly: false, picked: [] };
 const saved = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
 let f = { ...DEFAULTS, ...saved(FILTERS, {}), q: "", find: "", newOnly: false };
 // Tags you added yourself are no longer supported: forget them, also as chosen filters.
@@ -22,6 +22,11 @@ delete f.hours; delete f.day;
 localStorage.removeItem("filters-archive");
 if (location.pathname === "/archive") { f.time = "all"; history.replaceState(null, "", "/"); }
 if (!isDay(f.time) && ![...TIMES, ALL].some(([t]) => t === f.time)) f.time = DEFAULTS.time;
+
+// Ordering and filtering by likes, replies and views were removed: those numbers are updated only
+// for the tweets collected in the latest update, so older tweets had old numbers.
+delete f.minLikes;
+if (!["mix", "new", "old"].includes(f.sort)) f.sort = DEFAULTS.sort;
 
 function inTime(i) {
   if (f.time === "all") return true;

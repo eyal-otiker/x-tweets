@@ -28,9 +28,6 @@
           <select id="sort">
             <option value="mix">Balanced mix</option>
             <option value="new">Newest first</option>
-            <option value="likes">Most liked</option>
-            <option value="replies">Most discussed</option>
-            <option value="views">Most viewed</option>
             <option value="old">Oldest first</option>
           </select></label>
       </div>
@@ -38,13 +35,6 @@
     </div>
     <details class="panel">
       <summary>More filters</summary>
-      <label class="field"><span>Popularity</span>
-        <select id="minLikes">
-          <option value="0">Any</option>
-          <option value="50">50+ likes</option>
-          <option value="200">200+ likes</option>
-          <option value="500">500+ likes</option>
-        </select></label>
       <div class="field">
         <label class="row"><input type="checkbox" id="hideRts"> Hide reposts</label>
         <label class="row"><input type="checkbox" id="onlyMedia"> Only with photos/videos</label>
@@ -107,10 +97,6 @@
       </div>
       <div data-part="tags"></div>
       <div class="metrics">
-        <span>💬 <span data-part="replies"></span></span>
-        <span>🔁 <span data-part="reposts"></span></span>
-        <span>❤️ <span data-part="likes"></span></span>
-        <span data-part="viewsBox">👁 <span data-part="views"></span></span>
         <a data-part="link" target="_blank" rel="noopener">Open on X ↗</a>
       </div>
     </div>
