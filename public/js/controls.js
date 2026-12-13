@@ -1,17 +1,24 @@
 // What happens when you click a button or change a filter.
 const toggle = (list, x) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
+// Every action a button can name in data-act. A handler that returns true only redraws the page,
+// without saving the filters or going back to the first 50 items.
+const actions = {
+  time: (key) => { f.time = key; },
+  tag: (key) => { f.tags = toggle(f.tags, key); },
+  moreTags: () => { allTags = !allTags; return true; },
+  pick: (key) => { f.picked = toggle(f.picked, key); },
+  favOnly: () => { f.favOnly = !f.favOnly; },
+  fav: (key) => { favorites.has(key) ? favorites.delete(key) : favorites.add(key); hidden.delete(key); },
+  hide: (key) => { hidden.has(key) ? hidden.delete(key) : hidden.add(key); favorites.delete(key); f.picked = f.picked.filter((k) => k !== key); },
+  "clear-q": () => { f.q = ""; $("q").value = ""; },
+  "clear-likes": () => { f.minLikes = 0; },
+  "clear-check": (key) => { f[key] = false; },
+  clear: () => { f = { ...DEFAULTS, sort: f.sort, find: f.find }; $("q").value = ""; },
+};
 function act(name, key) {
-  if (name === "time") f.time = key;
-  else if (name === "tag") f.tags = toggle(f.tags, key);
-  else if (name === "moreTags") { allTags = !allTags; return render(); }
-  else if (name === "pick") f.picked = toggle(f.picked, key);
-  else if (name === "favOnly") f.favOnly = !f.favOnly;
-  else if (name === "fav") { favorites.has(key) ? favorites.delete(key) : favorites.add(key); hidden.delete(key); }
-  else if (name === "hide") { hidden.has(key) ? hidden.delete(key) : hidden.add(key); favorites.delete(key); f.picked = f.picked.filter((k) => k !== key); }
-  else if (name === "clear-q") { f.q = ""; $("q").value = ""; }
-  else if (name === "clear-likes") f.minLikes = 0;
-  else if (name === "clear-check") f[key] = false;
-  else if (name === "clear") { f = { ...DEFAULTS, sort: f.sort, find: f.find }; $("q").value = ""; }
+  const run = actions[name];
+  if (!run) return console.warn("Unknown action:", name);
+  if (run(key)) return render();
   limit = 50; persist(); render();
 }
 
