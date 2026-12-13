@@ -27,7 +27,7 @@ Every tweet and article has 1 to 3 tags that say what it is about. Claude tags t
 
 ## Filters
 
-Search, time, order, and tags are always visible. Open **Accounts and news sites** to filter by account. In the account list, click a name to show only that account (you can pick several), ☆ to make it a favorite, and Hide to remove it from the list. "Balanced mix" shows one news article after every three tweets. Choices are remembered in the browser. The site does not show or sort by likes, replies or views: an update reads them only for the tweets it collects, so older tweets would show old numbers.
+Search, time, order, and tags are always visible. Open **Accounts** to filter by account or news site. In the account list, click a name to show only that account (you can pick several), ☆ to make it a favorite, and Hide to remove it from the list. "Balanced mix" shows one news article after every three tweets. Choices are remembered in the browser. The site does not show or sort by likes, replies or views: an update reads them only for the tweets it collects, so older tweets would show old numbers.
 
 Tweets and articles about the same story are shown as one card; click **+N more posts on this story** under it to see the rest (`public/js/stories.js`). Items saved since you last looked at the page are marked **new**: the page title shows how many, **N new since your last visit** shows only them, and **Mark all as seen** clears them. Photos and video pictures are shown in the cards for tweets collected from now on.
 

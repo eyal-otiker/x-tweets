@@ -25,14 +25,15 @@ async function loadNews() {
     const r = await fetch("/api/news");
     const j = await r.json();
     if (!r.ok) throw new Error(j.error);
-    $("newsInfo").textContent = `News checked ${fmtDate(j.lastFetch)}, every ${j.minutes} minutes while this page is open` +
-      (j.errors.length ? ". Not updated: " + j.errors.join("; ") : "");
+    // Sites that could not be read are left out of the page; they are tried again next time.
+    $("newsInfo").textContent = `News checked ${fmtDate(j.lastFetch)}, every ${j.minutes} minutes while this page is open`;
+    if (j.errors.length) console.warn("News not updated:", j.errors.join("; "));
     const text = JSON.stringify(j.items);
     if (text === loadNews.last) return;
     loadNews.last = text;
     newsItems = j.items;
     addNews(); buildItems(); render();
-  } catch (e) { $("newsInfo").textContent = "News could not be loaded: " + e.message; }
+  } catch (e) { console.warn("News could not be loaded:", e.message); }
 }
 
 async function status() {
@@ -43,9 +44,9 @@ async function status() {
   $("syncBtn").hidden = !s.signedIn;
   $("intro").textContent = `New items appear by themselves. Choose a longer time to see older ones; everything is deleted ${s.retentionDays} days after it was saved.`;
   $("me").textContent = s.me ? `@${s.me.username}` : "";
-  $("retention").textContent = `Tweets and news are deleted ${s.retentionDays} days after they are saved`;
-  $("autoSync").textContent = !s.signedIn ? 'To get new tweets, click Update tweets' : s.lastError ? "Last update failed: " + s.lastError
+  $("autoSync").textContent = !s.signedIn ? 'To get new tweets, click Update tweets'
     : s.autoSyncMinutes > 0 ? `Updates automatically every ${s.autoSyncMinutes} minutes` : "Automatic updates are off";
+  if (s.lastError) console.warn("Last automatic update failed:", s.lastError);
   return s;
 }
 
