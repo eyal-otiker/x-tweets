@@ -42,7 +42,8 @@ async function status() {
   $("claudeBtn").hidden = s.signedIn;
   $("logoutBtn").hidden = !s.signedIn;
   $("syncBtn").hidden = !s.signedIn;
-  $("intro").textContent = `New items appear by themselves. Choose a longer time to see older ones; everything is deleted ${s.retentionDays} days after it was saved.`;
+  keepDays = s.retentionDays || keepDays;
+  $("intro").textContent = `New items appear by themselves. Choose a longer time to see older ones; only the last ${keepDays} days are kept.`;
   $("me").textContent = s.me ? `@${s.me.username}` : "";
   $("autoSync").textContent = !s.signedIn ? 'To get new tweets, click Update tweets'
     : s.autoSyncMinutes > 0 ? `Updates automatically every ${s.autoSyncMinutes} minutes` : "Automatic updates are off";

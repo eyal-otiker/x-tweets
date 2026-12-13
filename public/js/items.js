@@ -19,7 +19,10 @@ function buildItems() {
   const byName = new Map();
   for (const u of Object.values(store.users)) if (u.username) byName.set(u.name.trim(), u);
   const add = (u, news) => { const key = u.username ? keyOf(u) : "name:" + u.name; if (!sources.has(key)) sources.set(key, { key, user: u, news }); return key; };
-  items = Object.values(store.tweets).filter((t) => t._home).map((t) => {
+  // Only what was written in the last keepDays days. Something older can still be saved, when it
+  // was reposted or published in the news later, but it is not shown.
+  const since = shownSince();
+  items = Object.values(store.tweets).filter((t) => t._home && Date.parse(shownOf(t).created_at) >= since).map((t) => {
     const shown = shownOf(t), u = user(shown.author_id);
     const keys = new Set([add(u, !!t._news)]);
     if (shown !== t) keys.add(add(user(t.author_id), false));

@@ -1,6 +1,11 @@
 // Shared helpers and page state, used by the other scripts.
 const $ = (id) => document.getElementById(id);
 let store = null, limit = 50;
+const HOUR_MS = 60 * 60 * 1000, DAY_MS = 24 * HOUR_MS;
+// How many days back the page shows: the server's retentionDays, or this until it answers.
+const DEFAULT_KEEP_DAYS = 7;
+let keepDays = DEFAULT_KEEP_DAYS;
+const shownSince = () => Date.now() - keepDays * DAY_MS;
 
 function toast(msg, ms = 5000) {
   const t = $("toast"); t.textContent = msg; t.classList.add("show");

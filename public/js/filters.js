@@ -33,7 +33,7 @@ if (!["mix", "new", "old"].includes(f.sort)) f.sort = DEFAULTS.sort;
 function inTime(i) {
   if (f.time === "all") return true;
   if (isDay(f.time)) return i.day === f.time;
-  return i.time >= Date.now() - Number(f.time) * 3600e3;
+  return i.time >= Date.now() - Number(f.time) * HOUR_MS;
 }
 // Popular words are counted differently over a short time than over whole days.
 const longTime = () => f.time === "all" || isDay(f.time);

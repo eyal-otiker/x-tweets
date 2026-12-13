@@ -44,7 +44,7 @@ function weighStoryWords(list) {
 }
 
 function isSameStory(a, b) {
-  if (Math.abs(a.time - b.time) > STORY_HOURS * 3600e3) return false;
+  if (Math.abs(a.time - b.time) > STORY_HOURS * HOUR_MS) return false;
   let shared = 0;
   for (const w of a.words) if (b.words.has(w)) shared += wordWeight.get(w);
   return shared >= STORY_MIN_SHARED && shared / Math.min(a.weight, b.weight) >= STORY_SIMILAR;
@@ -55,7 +55,7 @@ const sameStory = (a, b) => a.alike.has(b);
 // A post joins a story when it is like at least half of its posts, so one article that covers
 // several subjects does not join two different stories into one.
 function groupStories(list) {
-  const gap = STORY_HOURS * 3600e3;
+  const gap = STORY_HOURS * HOUR_MS;
   // Two stories can share posts only if their times are less than 12 hours apart.
   const near = (s, from, to) => s.from - gap <= to && from <= s.to + gap;
   const add = (s, i) => { s.all.push(i); s.from = Math.min(s.from, i.time); s.to = Math.max(s.to, i.time); };

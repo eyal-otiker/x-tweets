@@ -12,6 +12,8 @@
       await status();
       await load();
       await loadNews();
+      // Items that have just become older than keepDays leave the page.
+      if (store && items.some((i) => i.time < shownSince())) buildItems();
       render(); // so the time filter moves on with the clock
     } catch { /* server stopped; try again next minute */ }
   }, 60 * 1000);
