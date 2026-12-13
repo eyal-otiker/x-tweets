@@ -36,16 +36,21 @@ function fillAvatar(part, u) {
   else { part("initial").textContent = [...(u.name || "?")][0]; part("photo").remove(); }
 }
 
+// Photos from the X API, or the one picture saved from the browser. Returns whether there is any.
 function fillMedia(box, t) {
-  const list = (t.attachments?.media_keys || []).map((k) => store.media[k]).filter(Boolean);
-  if (!list.length) return box.remove();
+  const list = (t.attachments?.media_keys || []).map((k) => store.media[k]).filter(Boolean)
+    .map((m) => ({ src: m.url || m.preview_image_url, alt: m.alt_text || m.type, video: m.type !== "photo" }));
+  if (!list.length && t._picture) list.push({ src: t._picture, alt: t._video ? "video" : "photo", video: t._video });
+  if (!list.length) { box.remove(); return false; }
   for (const m of list) {
     const [link] = fromTemplate("mediaTpl");
     link.href = `https://x.com/i/status/${t.id}`;
-    link.firstElementChild.src = m.url || m.preview_image_url;
-    link.firstElementChild.alt = m.alt_text || m.type;
+    link.classList.toggle("video", !!m.video);
+    link.firstElementChild.src = m.src;
+    link.firstElementChild.alt = m.alt;
     box.append(link);
   }
+  return true;
 }
 
 // The tags come from tags.js, as HTML.
@@ -86,8 +91,8 @@ function tweetCard(t) {
   keepIf(part("follows"), followerSet.has(t.author_id));
   keepIf(part("reply"), isReply(shown));
   part("text").innerHTML = richText(shown);
-  if (keepIf(part("mediaLink"), shown._hasMedia)) part("mediaLink").firstElementChild.href = `https://x.com/i/status/${shown.id}`;
-  fillMedia(part("media"), shown);
+  const pictures = fillMedia(part("media"), shown);
+  if (keepIf(part("mediaLink"), shown._hasMedia && !pictures)) part("mediaLink").firstElementChild.href = `https://x.com/i/status/${shown.id}`;
 
   if (keepIf(part("quote"), quoted)) {
     const qu = user(quoted.author_id);

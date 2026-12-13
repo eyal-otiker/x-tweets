@@ -1,9 +1,9 @@
 // ---------- filters (remembered in this browser) ----------
 const FILTERS = "filters";
 // time: hours back ("1", "3", "12", "24"), one day ("2026-12-08"), or "all" for everything still saved.
-const DEFAULTS = { q: "", time: "24", tags: [], minLikes: 0, sort: "mix", hideRts: false, onlyMedia: false, hideReplies: false, onlyFollowers: false, favOnly: false, picked: [] };
+const DEFAULTS = { q: "", time: "24", tags: [], minLikes: 0, sort: "mix", hideRts: false, onlyMedia: false, hideReplies: false, onlyFollowers: false, favOnly: false, newOnly: false, picked: [] };
 const saved = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
-let f = { ...DEFAULTS, ...saved(FILTERS, {}), q: "", find: "" };
+let f = { ...DEFAULTS, ...saved(FILTERS, {}), q: "", find: "", newOnly: false };
 // Tags you added yourself are no longer supported: forget them, also as chosen filters.
 const oldTopics = saved("myTopics", []).map((w) => "w:" + w);
 f.tags = f.tags.filter((x) => !oldTopics.includes(x));
@@ -36,7 +36,7 @@ const dayName = (day) => new Date(day + "T12:00").toLocaleDateString(undefined, 
 const CHECKS = { hideRts: "No reposts", onlyMedia: "With photos/videos", hideReplies: "No replies", onlyFollowers: "Follows me" };
 
 function persist() {
-  localStorage.setItem(FILTERS, JSON.stringify({ ...f, q: "" }));
+  localStorage.setItem(FILTERS, JSON.stringify({ ...f, q: "", newOnly: false }));
   localStorage.setItem("favorites", JSON.stringify([...favorites]));
   localStorage.setItem("hidden", JSON.stringify([...hidden]));
 }

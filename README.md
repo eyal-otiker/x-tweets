@@ -29,6 +29,8 @@ Every tweet and article has 1 to 3 tags that say what it is about. Claude tags t
 
 Search, time, order, and tags are always visible. Open **More filters** for popularity, reposts, and photos/videos, or **Accounts and news sites** to filter by account. In the account list, click a name to show only that account (you can pick several), ☆ to make it a favorite, and Hide to remove it from the list. "Balanced mix" shows one news article after every three tweets. Choices are remembered in the browser.
 
+Tweets and articles about the same story are shown as one card; click **+N more posts on this story** under it to see the rest (`public/js/stories.js`). Items saved since you last looked at the page are marked **new**: the page title shows how many, **N new since your last visit** shows only them, and **Mark all as seen** clears them. Photos and video pictures are shown in the cards for tweets collected from now on.
+
 ## Free: automatic news
 
 While the website is open in a browser, it adds new articles from N12 / mako, The Seventh Eye, Ynet, Walla, Globes, Haaretz, Maariv and Zman Israel every 15 minutes (`newsMinutes` in `config.json`, minimum 5). Feeds are listed at the top of `src/news.js`. Articles are deleted after 7 days, like tweets.

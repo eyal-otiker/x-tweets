@@ -2,7 +2,7 @@
 (async () => {
   const s = await status();
   await load();
-  loadNews().then(() => { known = new Set(items.map((i) => i.t.id)); });
+  loadNews();
   if (s.signedIn && new URLSearchParams(location.search).has("synced")) {
     history.replaceState(null, "", "/"); doSync();
   }

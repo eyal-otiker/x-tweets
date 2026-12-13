@@ -15,7 +15,7 @@ function addNews() {
   for (const n of newsItems) {
     const site = "news:" + n.source;
     store.users[site] = { id: site, name: n.sourceName, username: n.source };
-    store.tweets[n._id] = { id: n._id, author_id: site, created_at: n.publishedAt, text: n.title + " " + n.summary, _title: n.title, _summary: n.summary, tags: n.tags, _news: true, _home: true };
+    store.tweets[n._id] = { id: n._id, author_id: site, created_at: n.publishedAt, _savedAt: Date.parse(n.savedAt), text: n.title + " " + n.summary, _title: n.title, _summary: n.summary, tags: n.tags, _news: true, _home: true };
   }
 }
 

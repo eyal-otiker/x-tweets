@@ -1,6 +1,9 @@
 // Adds tweets collected from the browser to MongoDB (no X API needed).
 // Usage: pipe the tweets in, one per line: node scripts/import-tweets.js < tweets
-// Each line: [id, handle, name, createdAt, repostedBy, text, replies, reposts, likes, views, hasMedia]
+// Each line: [id, handle, name, createdAt, repostedBy, text, replies, reposts, likes, views, media]
+// media: 0 = none, 1 = a photo or video without a picture address, or the address of its picture
+// on pbs.twimg.com (ending in "#v" for a video).
+const PICTURE = /^https:\/\/pbs\.twimg\.com\/[\w/.-]+(#v)?$/;
 const fs = require("fs");
 const { openAppDb } = require("../src/db");
 
@@ -20,7 +23,8 @@ async function main() {
 
   const idByHandle = new Map(Object.values(store.users).map((u) => [u.username.toLowerCase(), u.id]));
   let added = 0;
-  for (const [id, handle, name, createdAt, repostedBy, text, replies, reposts, likes, views, hasMedia] of rows) {
+  for (const [id, handle, name, createdAt, repostedBy, text, replies, reposts, likes, views, media] of rows) {
+    const picture = PICTURE.test(media) ? media : null;
     const old = store.tweets[id];
     if (old && !old._web) { old._home = true; continue; } // keep the fuller copy from the X API
     if (!old) added++;
@@ -30,7 +34,8 @@ async function main() {
     store.tweets[id] = {
       _savedAt: old?._savedAt, _tags: old?._tags, id, author_id: authorId, created_at: createdAt, text: text.length >= 279 ? text + "…" : text,
       public_metrics: { reply_count: replies, retweet_count: reposts, like_count: likes, impression_count: views },
-      _home: true, _web: true, _hasMedia: !!hasMedia, _repostedBy: repostedBy || undefined,
+      _home: true, _web: true, _hasMedia: !!media, _repostedBy: repostedBy || undefined,
+      _picture: picture?.replace(/#v$/, "") || undefined, _video: picture?.endsWith("#v") || undefined,
     };
   }
   store.lastSync = new Date().toISOString();

@@ -85,3 +85,12 @@ label.row { display: flex; gap: 8px; align-items: center; margin: 6px 0; cursor:
 .stats + .info { margin-top: 10px; }
 /* Grid and flex children can shrink below their content only with min-width: 0. */
 .feed-column, .card-body { min-width: 0; }
+/* Posts on the same story: the first card, a button, and the others under it when opened. */
+.story { display: flex; flex-direction: column; gap: 6px; }
+.story-toggle { align-self: flex-start; margin-inline-start: 72px; font-size: 13px; padding: 4px 12px; color: var(--accent); background: none; }
+.story-toggle:hover, .story-toggle[aria-expanded=true] { background: var(--chip); }
+.story-rest { display: flex; flex-direction: column; gap: 8px; margin-inline-start: 28px; padding-inline-start: 14px; border-inline-start: 2px solid var(--line); }
+.fresh-chip { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+/* A video is shown by its still picture, with a play sign over it. */
+.media a { position: relative; display: block; }
+.media a.video::after { content: "▶"; position: absolute; inset: 0; margin: auto; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: rgb(0 0 0 / .6); color: #fff; font-size: 20px; }

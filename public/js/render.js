@@ -3,7 +3,7 @@
 function matching() {
   const words = fold(f.q).split(/\s+/).filter(Boolean);
   return items.filter((i) =>
-    inTime(i) && words.every((w) => i.text.includes(w)) &&
+    (f.newOnly ? fresh.has(i.t.id) : inTime(i)) && words.every((w) => i.text.includes(w)) &&
     (!f.tags.length || f.tags.some((x) => hasTag(i, x))) &&
     (!f.minLikes || i.likes >= f.minLikes) &&
     (!f.hideRts || !isRt(i.t)) && (!f.hideReplies || !isReply(i.shown)) &&
@@ -57,15 +57,39 @@ function renderSources(base) {
 
 function renderActive() {
   const c = [];
+  if (f.newOnly) c.push(["newOnly", "", "New only"]);
   if (f.q.trim()) c.push(["clear-q", "", "Search: " + f.q.trim()]);
-  if (f.time !== DEFAULTS.time) c.push(["time", DEFAULTS.time, timeName(f.time)]);
+  if (f.time !== DEFAULTS.time && !f.newOnly) c.push(["time", DEFAULTS.time, timeName(f.time)]);
   for (const x of f.tags) c.push(["tag", x, tagName(x)]);
   if (f.minLikes) c.push(["clear-likes", "", f.minLikes + "+ likes"]);
   for (const k in CHECKS) if (f[k]) c.push(["clear-check", k, CHECKS[k]]);
   if (f.favOnly) c.push(["favOnly", "", "Favorites"]);
   for (const k of f.picked) c.push(["pick", k, sources.get(k)?.user.name || k.replace(/^name:/, "")]);
-  $("active").innerHTML = c.map(([act, key, label]) => `<button class="chip" data-act="${act}" data-key="${esc(key)}" aria-label="Remove filter ${esc(label)}">${esc(label)} ✕</button>`).join("") +
-    (c.length ? '<button class="chip" data-act="clear">Clear all</button>' : "");
+  // New items since your last visit: a button that shows only them, and one that marks them seen.
+  const newChip = fresh.size && !f.newOnly
+    ? `<button class="chip fresh-chip" data-act="newOnly" data-key="">${fresh.size} new since your last visit</button>` : "";
+  const seenChip = fresh.size ? '<button class="chip" data-act="seen" data-key="">Mark all as seen</button>' : "";
+  $("active").innerHTML = newChip + c.map(([act, key, label]) => `<button class="chip" data-act="${act}" data-key="${esc(key)}" aria-label="Remove filter ${esc(label)}">${esc(label)} ✕</button>`).join("") +
+    (c.length ? '<button class="chip" data-act="clear" data-key="">Clear all</button>' : "") + seenChip;
+  document.title = fresh.size ? `(${fresh.size}) My X Feed` : "My X Feed";
+}
+
+// One post, or the first post of a story with a button that opens the others under it.
+function storyCard({ lead, all }) {
+  const card = tweetCard(lead.t);
+  if (all.length === 1) return card;
+  const box = document.createElement("div"), id = lead.t.id, open = openStories.has(id), more = all.length - 1;
+  box.className = "story";
+  box.append(card);
+  const label = open ? "Hide the other posts" : `+${more} more ${more === 1 ? "post" : "posts"} on this story`;
+  box.insertAdjacentHTML("beforeend", `<button class="story-toggle" data-act="story" data-key="${esc(id)}" aria-expanded="${open}">${label}</button>`);
+  if (open) {
+    const rest = document.createElement("div");
+    rest.className = "story-rest";
+    rest.append(...all.slice(1).map((i) => tweetCard(i.t)));
+    box.append(rest);
+  }
+  return box;
 }
 
 function render() {
@@ -109,8 +133,9 @@ function render() {
   else if (!list.length) feed.innerHTML = `<div class="empty">${f.favOnly && !favorites.size ? "You have no favorites yet. Click ☆ next to an account to add one."
     : f.time === "all" ? "Nothing matches your filters." : `Nothing matches your filters in this time (${esc(timeName(f.time))}).<br>Try a longer time.`}</div>`;
   else {
-    feed.replaceChildren(...list.slice(0, limit).map((i) => tweetCard(i.t)));
-    if (list.length > limit) feed.insertAdjacentHTML("beforeend", `<button class="more" id="more">Show more (${list.length - limit} left)</button>`);
+    const stories = groupStories(list);
+    feed.replaceChildren(...stories.slice(0, limit).map(storyCard));
+    if (stories.length > limit) feed.insertAdjacentHTML("beforeend", `<button class="more" id="more">Show more (${stories.length - limit} left)</button>`);
   }
 
   // Redrawing replaces the buttons, so give keyboard focus back to the same one.
