@@ -73,7 +73,8 @@ function joinThreads() {
     const walk = (t) => { if (seen.has(t)) return; seen.add(t); all.push(t); for (const k of kids.get(t.id) || []) walk(k); };
     walk(root);
     if (all.length < 2) continue;
-    all.sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
+    // Parts written in the same second: tweet ids grow with time, so they keep the order.
+    all.sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at) || (BigInt(a.id) < BigInt(b.id) ? -1 : 1));
     its.sort((a, b) => b.time - a.time);
     const lead = its[0];
     const inFeed = new Set(its.map((i) => i.shown));
