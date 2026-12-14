@@ -54,6 +54,7 @@ function fillAvatar(part, u) {
 }
 
 // Photos from the X API, or the one picture saved from the browser. Returns whether there is any.
+// A quoted tweet saved without its own id (_xId) opens and plays through the tweet that quotes it.
 function fillMedia(box, t) {
   const list = (t.attachments?.media_keys || []).map((k) => store.media[k]).filter(Boolean)
     .map((m) => ({ src: m.url || m.preview_image_url, alt: m.alt_text || m.type, video: m.type !== "photo" }));
@@ -61,9 +62,9 @@ function fillMedia(box, t) {
   if (!list.length) { box.remove(); return false; }
   for (const m of list) {
     const [link] = fromTemplate("mediaTpl");
-    link.href = `https://x.com/i/status/${t.id}`;
+    link.href = `https://x.com/i/status/${t._xId || t.id}`;
     link.classList.toggle("video", !!m.video);
-    if (m.video) link.onclick = (e) => { e.preventDefault(); playVideo(box, t.id, link.href); };
+    if (m.video) link.onclick = (e) => { e.preventDefault(); playVideo(box, t._xId || t.id, link.href); };
     link.firstElementChild.src = m.src;
     link.firstElementChild.alt = m.alt;
     box.append(link);
@@ -85,9 +86,10 @@ function loadXWidgets() {
   return xWidgets;
 }
 // X's embedded tweet shows the name and text again, so while it is open the card hides its own
-// copy (the class "playing" in style.css). "Close video" brings the card back as it was.
+// copy (the class "playing" in style.css). A video in a quoted tweet hides only the quote's name
+// and text, since the player is inside the quote. "Close video" brings the card back as it was.
 async function playVideo(box, id, url) {
-  const card = box.closest(".tweet");
+  const card = box.closest(".quote") || box.closest(".tweet");
   const player = document.createElement("div");
   player.className = "player";
   player.innerHTML = '<span class="player-msg">Loading the video…</span>';
@@ -127,8 +129,18 @@ function newsCard(t) {
   return card;
 }
 
+// A tweet, or the whole thread it belongs to: one card per tweet, joined by a line, as on X.
 function tweetCard(t) {
   if (t._news) return newsCard(t);
+  const thread = threadOf.get(t.id);
+  if (!thread) return oneTweetCard(t);
+  const box = document.createElement("div");
+  box.className = "thread";
+  box.append(...thread.map(oneTweetCard));
+  return box;
+}
+
+function oneTweetCard(t) {
   const [card, part] = fromTemplate("tweetTpl");
   let shown = t, rtBy = null;
   const rt = refOf(t, "retweeted");
@@ -153,7 +165,8 @@ function tweetCard(t) {
   if (keepIf(part("quote"), quoted)) {
     const qu = user(quoted.author_id);
     part("quoteName").textContent = qu.name;
-    part("quoteHandle").textContent = "@" + qu.username;
+    part("quoteHandle").innerHTML = link(quoted._xId ? `https://x.com/${qu.username}` : `https://x.com/${qu.username}/status/${quoted.id}`, "@" + qu.username);
+    if (quoted.created_at) part("quoteHandle").insertAdjacentText("beforeend", " · " + fmtDate(quoted.created_at));
     part("quoteText").innerHTML = richText(quoted);
     fillMedia(part("quoteMedia"), quoted);
   }
