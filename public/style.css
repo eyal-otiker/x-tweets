@@ -110,3 +110,4 @@ input[type=search], input[type=text], select { width: 100%; font: inherit; paddi
 .quote.playing > b, .quote.playing > .handle, .quote.playing > .text { display: none; }
 .player-close { display: block; margin: 6px auto 0; font-size: 13px; padding: 4px 12px; }
 .day-picks { margin-top: 10px; }
+.read-rest { white-space: nowrap; font-weight: 600; }

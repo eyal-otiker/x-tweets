@@ -162,6 +162,8 @@ function oneTweetCard(t) {
   keepIf(part("follows"), followerSet.has(t.author_id));
   keepIf(part("reply"), isReply(shown));
   part("text").innerHTML = richText(shown);
+  // A long tweet saved before its whole text could be collected: the rest is on X.
+  if (shown._cut) part("text").insertAdjacentHTML("beforeend", ` … <a class="read-rest" href="https://x.com/${esc(u.username)}/status/${esc(shown.id)}" target="_blank" rel="noopener">Read the rest on X ↗</a>`);
   const pictures = fillMedia(part("media"), shown);
   if (keepIf(part("mediaLink"), shown._hasMedia && !pictures)) part("mediaLink").firstElementChild.href = `https://x.com/i/status/${shown.id}`;
 

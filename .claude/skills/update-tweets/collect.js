@@ -35,6 +35,27 @@ const textOf = (a, skip) => {
   }
   return text.replace(/\s+/g, ' ').trim();
 };
+// The data X's page drew an article from (found from the article's element), for the tweet "id".
+const dataOf = (a, id) => {
+  let f = a[Object.keys(a).find((k) => k.startsWith('__reactFiber'))];
+  for (let i = 0; f && i < 30; i++, f = f.return) {
+    const t = f.memoizedProps?.tweet;
+    if (t?.id_str === id) return t;
+    if (t?.retweeted_status?.id_str === id) return t.retweeted_status; // a repost holds the original
+  }
+  return null;
+};
+// A long tweet's whole text. The timeline shows only its start, and "Show more" does not always
+// open the rest in time; X's page has the whole text in note_tweet. Links are written out whole.
+const longText = (t) => {
+  const note = t?.note_tweet;
+  if (!note?.text) return '';
+  let text = note.text;
+  for (const u of note.entity_set?.urls || []) if (u.url && u.expanded_url) text = text.split(u.url).join(u.expanded_url);
+  return text.replace(/\s+/g, ' ').trim();
+};
+// The longer of the text on the page and the whole text from X's data.
+const fullText = (shown, t) => { const long = longText(t); return long.length > shown.length ? long : shown; };
 // The quoted tweet's id is not in a link on the page; it is in the data X's page drew the box
 // from. Empty when it cannot be found there (the box is still saved, without its own id).
 const quotedId = (box) => {
@@ -47,16 +68,9 @@ const quotedId = (box) => {
 };
 // The tweet this one replies to, from the data X's page drew the article from: its id, and
 // whether it is by the same account (the tweet continues the account's own thread).
-const replyTo = (a, id) => {
-  let f = a[Object.keys(a).find((k) => k.startsWith('__reactFiber'))];
-  for (let i = 0; f && i < 30; i++, f = f.return) {
-    const t = f.memoizedProps?.tweet;
-    if (t?.id_str === id) return { id: t.in_reply_to_status_id_str || 0, own: !!t.in_reply_to_user_id_str && t.in_reply_to_user_id_str === t.user_id_str };
-  }
-  return { id: 0, own: false };
-};
+const replyTo = (t) => (t ? { id: t.in_reply_to_status_id_str || 0, own: !!t.in_reply_to_user_id_str && t.in_reply_to_user_id_str === t.user_id_str } : { id: 0, own: false });
 // [id, handle, name, createdAt, text, media] of the quoted tweet, or 0 when there is none.
-const quoteOf = (a) => {
+const quoteOf = (a, data) => {
   const box = quoteBox(a);
   if (!box) return 0;
   const lines = box.querySelector('[data-testid="User-Name"]').innerText.split('\n').map((s) => s.trim());
@@ -64,8 +78,9 @@ const quoteOf = (a) => {
   if (!handle) return 0;
   return [quotedId(box), handle, lines[0] || handle,
     (box.querySelector('time')?.getAttribute('datetime') || '').slice(0, 19) + 'Z',
-    textOf(box).slice(0, 2000), mediaOf(box)];
+    fullText(textOf(box), data?.quoted_status).slice(0, MAX_TEXT), mediaOf(box)];
 };
+const MAX_TEXT = 25000; // the longest a post on X can be
 const grab = () => document.querySelectorAll('article[data-testid="tweet"]').forEach((a) => {
   const box = quoteBox(a);
   const t = find(a, 'time', box);
@@ -83,7 +98,8 @@ const grab = () => document.querySelectorAll('article[data-testid="tweet"]').for
   }
   window.__s.add(m[2]);
   // A tweet that continues the account's own thread does not count toward its 2 tweets.
-  const reply = replyTo(a, m[2]);
+  const data = dataOf(a, m[2]);
+  const reply = replyTo(data);
   if (window.__p.size >= 100 || (!reply.own && (window.__a[m[1]] || 0) >= 2)) return;
   if (!reply.own) window.__a[m[1]] = (window.__a[m[1]] || 0) + 1;
   const label = a.querySelector('[role="group"][aria-label]')?.getAttribute('aria-label') || '';
@@ -92,10 +108,10 @@ const grab = () => document.querySelectorAll('article[data-testid="tweet"]').for
     (a.querySelector('[data-testid="User-Name"] a')?.innerText || m[1]).trim(),
     t.getAttribute('datetime').slice(0, 19) + 'Z',
     (a.querySelector('[data-testid="socialContext"]')?.innerText || '').replace(/ reposted$/, ''),
-    // "…" marks a tweet whose rest did not open, or that is longer than 2000 characters.
-    textOf(a, box).slice(0, 2000) + (find(a, SHOW_MORE, box) ? '…' : ''),
+    // "…" marks a tweet whose rest could not be found.
+    (longText(data) || textOf(a, box) + (find(a, SHOW_MORE, box) ? '…' : '')).slice(0, MAX_TEXT),
     n('repl'), n('repost'), n('like'), n('view'),
-    mediaOf(a, box), quoteOf(a), reply.id]));
+    mediaOf(a, box), quoteOf(a, data), reply.id]));
 });
 window.__collect = async () => {
   for (let i = 0; i < 25 && window.__p.size < 100; i++) { await expand(); grab(); window.scrollBy(0, 900); await new Promise((r) => setTimeout(r, 1000)); }

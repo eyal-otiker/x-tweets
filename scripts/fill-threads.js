@@ -65,10 +65,12 @@ async function main() {
 
   // New tweets, and tweets that reply to a tweet that is not saved (an earlier part of a thread,
   // or the other account's tweet being answered, may be missing).
+  // Also tweets long enough to have been cut by X's timeline whose length was not checked yet.
   const todo = Object.values(store.tweets).filter((t) => t._home && t._web &&
-    (!t._refsChecked || (replyOf(t) && !store.tweets[replyOf(t)] && !t._parentChecked)));
+    (!t._refsChecked || (replyOf(t) && !store.tweets[replyOf(t)] && !t._parentChecked) ||
+     (!t._lengthChecked && (t.text || "").length > 200)));
   console.log(`${todo.length} tweets to check`);
-  let quotes = 0, replies = 0, parents = 0, filled = 0, checked = 0, stopped = false;
+  let quotes = 0, replies = 0, parents = 0, filled = 0, cutFound = 0, checked = 0, stopped = false;
 
   const check = async (id) => {
     try { return await embedData(id); }
@@ -81,6 +83,13 @@ async function main() {
     if (stopped) break;
     checked++;
     if (data) {
+      // A long post (note_tweet) whose saved text is no longer than X's short preview was cut: the
+      // page then links to the whole tweet on X.
+      // Earlier updates also cut texts at 2000 characters.
+      const len = (t.text || "").replace(/…$/, "").length;
+      const cut = !!data.note_tweet && (len <= cleanText(data).length + 5 || len === 2000);
+      if (cut && !t._cut) cutFound++;
+      t._cut = cut || undefined;
       if (data.quoted_tweet?.id_str && data.quoted_tweet.user) {
         setRef(t, "quoted", saveFromEmbed(data.quoted_tweet).id);
         quotes++;
@@ -108,11 +117,12 @@ async function main() {
     }
     t._refsChecked = true;
     t._parentChecked = true;
+    t._lengthChecked = true;
     if (checked % 50 === 0) { await db.save(store); console.log(`${checked} checked, ${quotes} quotes, ${replies} replies, ${parents} replied-to tweets added, ${filled} thread parts added`); }
     if (stopped) break;
   }
   await db.save(store);
-  console.log(`${checked} checked: ${quotes} quote tweets, ${replies} replies, ${parents} replied-to tweets added, ${filled} earlier thread parts added`);
+  console.log(`${checked} checked: ${quotes} quote tweets, ${replies} replies, ${parents} replied-to tweets added, ${filled} earlier thread parts added, ${cutFound} cut long tweets found`);
 }
 
 main().catch((e) => { console.error(e.message); process.exitCode = 1; }).finally(() => db.close());

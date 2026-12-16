@@ -65,10 +65,11 @@ async function main() {
     const refs = new Map((old?.referenced_tweets || []).map((r) => [r.type, r.id]));
     if (quote) refs.set("quoted", saveQuote(id, quote));
     if (replyTo) refs.set("replied_to", replyTo);
-    // A text ending in "…" was cut; keep the whole text if an earlier update got it.
-    const fuller = text.endsWith("…") && old?.text?.length > text.length && old.text.startsWith(text.slice(0, -1));
+    // A shorter text that starts the same was cut (with or without "…"); keep the whole text if an
+    // earlier update got it.
+    const fuller = old?.text?.length > text.length && old.text.startsWith(text.replace(/…$/, ""));
     store.tweets[id] = {
-      _savedAt: old?._savedAt, _tags: old?._tags, id, author_id: authorId, created_at: createdAt, text: fuller ? old.text : text,
+      _savedAt: old?._savedAt, _tags: old?._tags, _words: old?._words, _parentChecked: old?._parentChecked, id, author_id: authorId, created_at: createdAt, text: fuller ? old.text : text,
       public_metrics: { reply_count: replies, retweet_count: reposts, like_count: likes, impression_count: views },
       _home: true, _web: true, _repostedBy: repostedBy || undefined, ...mediaFields(media),
       referenced_tweets: refs.size ? [...refs].map(([type, id]) => ({ type, id })) : undefined, _refsChecked: old?._refsChecked,
