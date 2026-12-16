@@ -30,7 +30,7 @@ function buildItems() {
     if (shown !== t) keys.add(add(user(t.author_id), false));
     const by = (shown._repostedBy || "").trim();
     if (by) keys.add(add(byName.get(by) || { name: by }, false));
-    return { t, shown, keys: [...keys], tags: shown.tags || [], news: !!t._news, time: Date.parse(shown.created_at), day: dayOf(Date.parse(shown.created_at)), text: fold((shown.note_tweet?.text || shown.text) + " " + u.name + " " + u.username),
+    return { t, shown, keys: [...keys], tags: shown.tags || [], news: !!t._news, time: Date.parse(shown.created_at), day: dayOf(Date.parse(shown.created_at)), text: fold((shown.note_tweet?.text || shown.text) + " " + u.name + " " + u.username), body: fold(shown.note_tweet?.text || shown.text),
       saved: t._savedAt || 0, words: storyWords(shown._title ? shown._title + " " + shown._summary : shown.note_tweet?.text || shown.text) };
   });
   joinThreads();
