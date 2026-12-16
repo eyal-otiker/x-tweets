@@ -63,12 +63,12 @@ async function main() {
     return t;
   };
 
-  // New tweets, and tweets that reply to a tweet that is not saved (an earlier part of a thread
-  // may be missing).
+  // New tweets, and tweets that reply to a tweet that is not saved (an earlier part of a thread,
+  // or the other account's tweet being answered, may be missing).
   const todo = Object.values(store.tweets).filter((t) => t._home && t._web &&
-    (!t._refsChecked || (replyOf(t) && !store.tweets[replyOf(t)] && !t._threadChecked)));
+    (!t._refsChecked || (replyOf(t) && !store.tweets[replyOf(t)] && !t._parentChecked)));
   console.log(`${todo.length} tweets to check`);
-  let quotes = 0, replies = 0, filled = 0, checked = 0, stopped = false;
+  let quotes = 0, replies = 0, parents = 0, filled = 0, checked = 0, stopped = false;
 
   const check = async (id) => {
     try { return await embedData(id); }
@@ -88,9 +88,12 @@ async function main() {
         if (!data.mediaDetails?.length) Object.assign(t, pictureOf(data));
       }
       if (data.in_reply_to_status_id_str) { setRef(t, "replied_to", data.in_reply_to_status_id_str); replies++; }
+      // A reply to another account: the tweet it answers, so the page can show it above the reply.
+      const own = data.in_reply_to_screen_name?.toLowerCase() === data.user?.screen_name?.toLowerCase();
+      if (!own && data.parent?.id_str && data.parent.user) { if (!store.tweets[data.parent.id_str]) parents++; saveFromEmbed(data.parent); }
       // Earlier parts of the author's own thread: the embed data has the parent tweet; for the
       // ones before it, each parent is asked for in turn.
-      let parent = data.in_reply_to_screen_name?.toLowerCase() === data.user?.screen_name?.toLowerCase() ? data.parent : null;
+      let parent = own ? data.parent : null;
       for (let n = 0; parent?.id_str && n < MAX_THREAD; n++) {
         const known = store.tweets[parent.id_str];
         if (known && (!replyOf(known) || store.tweets[replyOf(known)])) break;
@@ -104,12 +107,12 @@ async function main() {
       }
     }
     t._refsChecked = true;
-    t._threadChecked = true;
-    if (checked % 50 === 0) { await db.save(store); console.log(`${checked} checked, ${quotes} quotes, ${replies} replies, ${filled} thread parts added`); }
+    t._parentChecked = true;
+    if (checked % 50 === 0) { await db.save(store); console.log(`${checked} checked, ${quotes} quotes, ${replies} replies, ${parents} replied-to tweets added, ${filled} thread parts added`); }
     if (stopped) break;
   }
   await db.save(store);
-  console.log(`${checked} checked: ${quotes} quote tweets, ${replies} replies, ${filled} earlier thread parts added`);
+  console.log(`${checked} checked: ${quotes} quote tweets, ${replies} replies, ${parents} replied-to tweets added, ${filled} earlier thread parts added`);
 }
 
 main().catch((e) => { console.error(e.message); process.exitCode = 1; }).finally(() => db.close());

@@ -130,13 +130,16 @@ function newsCard(t) {
 }
 
 // A tweet, or the whole thread it belongs to: one card per tweet, joined by a line, as on X.
+// When the first one replies to another account's saved tweet, that tweet is shown above it.
 function tweetCard(t) {
   if (t._news) return newsCard(t);
-  const thread = threadOf.get(t.id);
-  if (!thread) return oneTweetCard(t);
+  const list = [...(threadOf.get(t.id) || [t])];
+  const answered = store.tweets[refOf(shownOf(list[0]), "replied_to")?.id];
+  if (answered && !list.includes(answered)) list.unshift(answered);
+  if (list.length === 1) return oneTweetCard(t);
   const box = document.createElement("div");
   box.className = "thread";
-  box.append(...thread.map(oneTweetCard));
+  box.append(...list.map(oneTweetCard));
   return box;
 }
 
