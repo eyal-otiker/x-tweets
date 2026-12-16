@@ -111,3 +111,18 @@ input[type=search], input[type=text], select { width: 100%; font: inherit; paddi
 .player-close { display: block; margin: 6px auto 0; font-size: 13px; padding: 4px 12px; }
 .day-picks { margin-top: 10px; }
 .read-rest { white-space: nowrap; font-weight: 600; }
+.intro-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.intro-row .intro { margin: 0; }
+.info { position: relative; flex: none; }
+.info-btn { white-space: nowrap; }
+/* The summary opens under the button while you point at it or after clicking it. */
+.info-pop { display: none; position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; width: min(460px, 90vw); max-height: 60vh; overflow: auto;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+.info:hover .info-pop, .info:focus-within .info-pop { display: block; }
+.summary { font-size: 14px; line-height: 1.55; }
+.summary-head { font-weight: 700; margin-bottom: 6px; }
+.summary p { margin: 0 0 6px; }
+.summary ul { margin: 0; padding-inline-start: 20px; }
+.summary li { margin-bottom: 4px; }
+.summary details { margin-top: 10px; color: var(--muted); }
+.summary-old { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }

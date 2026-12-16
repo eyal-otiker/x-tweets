@@ -98,6 +98,22 @@ function fillFeed(feed, cards) {
   playing.after(...cards.slice(at + 1));
 }
 
+// Claude's summary of the newest update, in the tooltip of the "ⓘ" button above the feed; earlier
+// ones fold away under it.
+function renderSummary() {
+  const list = store.summaries || [];
+  $("summary").hidden = !list.length;
+  if (!list.length) return;
+  const one = (s) => {
+    const points = s.lines.filter((l) => l.startsWith("- ")).map((l) => `<li>${esc(l.slice(2))}</li>`).join("");
+    const opening = s.lines.filter((l) => !l.startsWith("- ")).map((l) => `<p>${esc(l)}</p>`).join("");
+    return `<div class="summary-head">סיכום העדכון · <bdi>${esc(fmtDate(s.savedAt))}</bdi> · ${s.newCount} ציוצים חדשים</div>${opening}${points ? `<ul>${points}</ul>` : ""}`;
+  };
+  const [latest, ...older] = list;
+  $("summaryPop").innerHTML = one(latest) + (older.length
+    ? `<details><summary>עדכונים קודמים (${older.length})</summary>${older.map((s) => `<div class="summary-old">${one(s)}</div>`).join("")}</details>` : "");
+}
+
 function render() {
   if (!store) return;
   const focus = document.activeElement?.dataset?.act && { ...document.activeElement.dataset, box: document.activeElement.closest("[id]:not(button)")?.id };

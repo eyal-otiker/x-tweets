@@ -5,7 +5,7 @@ async function load() {
   load.last = text;
   store = JSON.parse(text);
   followerSet = new Set(store.followerIds);
-  addNews(); buildItems(); render();
+  addNews(); buildItems(); renderSummary(); render();
 }
 
 // News articles are shown in the same list as tweets.

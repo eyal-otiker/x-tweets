@@ -51,7 +51,10 @@ async function getTweets(req, res) {
   const store = await db.load();
   const { labels, tagsOfTweet } = await loadTags(db);
   for (const t of Object.values(store.tweets)) t.tags = tagsOfTweet(t);
-  send(res, 200, { ...store, tagLabels: labels });
+  // Claude's summaries of what each update added, newest first (see scripts/save-summary.js).
+  const summaries = (await db.raw.collection("summaries").find({}, { projection: { _id: 0 } }).sort({ savedAt: -1 }).limit(10).toArray())
+    .map((s) => ({ ...s, savedAt: s.savedAt.toISOString() }));
+  send(res, 200, { ...store, tagLabels: labels, summaries });
 }
 
 let lastLaunch = 0;

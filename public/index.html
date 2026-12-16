@@ -56,7 +56,14 @@
   </aside>
 
   <div class="feed-column">
-    <p class="intro" id="intro"></p>
+    <div class="intro-row">
+      <p class="intro" id="intro"></p>
+      <!-- Claude's summary of the latest update: shown when you point at or click the button. -->
+      <span class="info" id="summary" hidden>
+        <button class="chip info-btn" aria-describedby="summaryPop">ⓘ סיכום העדכון</button>
+        <div class="info-pop summary" id="summaryPop" role="tooltip" dir="rtl" lang="he"></div>
+      </span>
+    </div>
     <div class="active" id="active"></div>
     <section class="feed" id="feed"></section>
   </div>

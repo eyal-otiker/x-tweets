@@ -14,7 +14,7 @@ function openDb({ url = "mongodb://127.0.0.1:27017", name = "x_tweets", retentio
   // Creates the TTL indexes, or updates them if retentionDays was changed.
   // A tag that Claude added is deleted when no tweet has been given it for that long.
   async function init() {
-    for (const [coll, field] of [["tweets", "savedAt"], ["news", "savedAt"], ["tags", "usedAt"], ["users", "seenAt"], ["media", "seenAt"]]) {
+    for (const [coll, field] of [["tweets", "savedAt"], ["news", "savedAt"], ["tags", "usedAt"], ["users", "seenAt"], ["media", "seenAt"], ["summaries", "savedAt"]]) {
       const c = db.collection(coll);
       const indexes = await c.indexes().catch((e) => { if (e.codeName === "NamespaceNotFound") return []; throw e; });
       const ttl = indexes.find((i) => i.name === `${field}_1`);
