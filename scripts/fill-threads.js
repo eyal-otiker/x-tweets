@@ -83,11 +83,14 @@ async function main() {
     if (stopped) break;
     checked++;
     if (data) {
-      // A long post (note_tweet) whose saved text is no longer than X's short preview was cut: the
-      // page then links to the whole tweet on X.
-      // Earlier updates also cut texts at 2000 characters.
+      // A long post (note_tweet) is previewed by X only up to about 280 characters. When the preview
+      // reached that limit and the saved text is no longer than it, the saved text was cut: the page
+      // then links to the whole tweet on X. (Some short posts are note_tweets too; their preview
+      // ends sooner, and is the whole text.) Earlier updates also cut texts at 2000 characters.
       const len = (t.text || "").replace(/…$/, "").length;
-      const cut = !!data.note_tweet && (len <= cleanText(data).length + 5 || len === 2000);
+      const [from, to] = data.display_text_range || [0, (data.text || "").length];
+      const preview = cleanText({ ...data, text: (data.text || "").slice(from, to) }).length;
+      const cut = !!data.note_tweet && ((to >= 270 && len <= preview + 5) || len === 2000);
       if (cut && !t._cut) cutFound++;
       t._cut = cut || undefined;
       if (data.quoted_tweet?.id_str && data.quoted_tweet.user) {
