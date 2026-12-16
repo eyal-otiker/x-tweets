@@ -106,8 +106,15 @@ function render() {
   $("sort").value = f.sort;
   $("favOnly").setAttribute("aria-pressed", f.favOnly);
   const days = [...new Set(items.map((i) => i.day))].sort().reverse();
-  if (isDay(f.time) && !days.includes(f.time)) f.time = DEFAULTS.time; // that day has been deleted
-  setOptions($("time"), [...TIMES, ...days.map((d) => [d, dayName(d)]), ALL], f.time);
+  if (isDays(f.time)) { // chosen days that have been deleted are dropped
+    const keep = pickedDays(f.time).filter((d) => days.includes(d));
+    f.time = keep.length ? "days:" + keep.join(",") : DEFAULTS.time;
+  }
+  setOptions($("time"), [...TIMES, PICK, ALL], isDays(f.time) ? PICK[0] : f.time);
+  // With "Choose days…": a button for each saved day; any of them can be on.
+  $("dayPicks").hidden = !isDays(f.time);
+  if (isDays(f.time)) $("dayPicks").innerHTML = days.map((d) =>
+    `<button class="chip" data-act="day" data-key="${d}" aria-pressed="${pickedDays(f.time).includes(d)}">${esc(dayName(d))}</button>`).join("");
   renderTags();
 
   const base = matching();

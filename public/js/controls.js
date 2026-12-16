@@ -3,7 +3,10 @@ const toggle = (list, x) => (list.includes(x) ? list.filter((y) => y !== x) : [.
 // Every action a button can name in data-act. A handler that returns true only redraws the page,
 // without saving the filters or going back to the first 50 items.
 const actions = {
-  time: (key) => { f.time = key; },
+  // "Choose days…" starts with the newest saved day turned on.
+  time: (key) => { f.time = key === PICK[0] ? "days:" + (items.map((i) => i.day).sort().pop() || dayOf(Date.now())) : key; },
+  // Turning off the last chosen day goes back to the usual time.
+  day: (key) => { const days = toggle(pickedDays(f.time), key).sort(); f.time = days.length ? "days:" + days.join(",") : DEFAULTS.time; },
   tag: (key) => { f.tags = toggle(f.tags, key); },
   moreTags: () => { allTags = !allTags; return true; },
   pick: (key) => { f.picked = toggle(f.picked, key); },
